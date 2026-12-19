@@ -1,0 +1,90 @@
+# Walkthrough Development: Mantulers
+
+## Alur data
+`sim.js` menyimpan dua objek polos: `run` (HP, damage, barang unik, pintu) dan `fight` (musuh, dinding, bola, fase). `tick()` memajukan pertarungan 1/60 detik dan menulis kejadian ke `fight.events`. `game.js` menguras event itu menjadi suara, partikel, dan angka, lalu menggambar state. Gambar tidak pernah mengubah aturan, sehingga bot di `test.js` bisa memainkan game yang sama tanpa browser.
+
+Fase pertarungan: `aim` → `flight` → `enemy` → `aim`, sampai `won` atau `lost`. Setelah menang, `openDoors()` mengubah fase menjadi `door`, lalu `leave` saat pintu dipilih. Ruangan tenang (`calmRoom()`) langsung mulai dari `door`.
+
+## Ricochet
+Bola melaju lurus dengan laju tetap, tanpa gravitasi. `stepBall()` adalah satu substep bola beserta semua akibatnya: tepi arena, dinding, barang, gorong-gorong, pemain, lalu musuh.
+
+- Dinding adalah garis tebal berujung bulat. `nearest()` mencari titik terdekatnya, lalu `collide()` memantulkan bola seperti terhadap lingkaran. Satu fungsi ini melayani dinding datar, miring, dan palang putar.
+- `bounce()` menaikkan panas dan menjalankan efek jenis dinding. `spend()` memakai jatah pantulan.
+- Musuh diam selama fase `aim` dan `flight`. Semua perpindahan terjadi di `enemyTurn()`, agar sudut bisa direncanakan.
+- `preview()` menjalankan `stepBall()` pada salinan state. Garis bidik karena itu selalu cocok dengan tembakan asli, termasuk damage, ledakan, dan gorong-gorong. Jangan menulis ulang fisika di tempat lain.
+- Panjang tarikan hanya mengubah `fight.pace`, yaitu jumlah substep per tick. Ukuran substep tetap, jadi lintasan tidak berubah.
+- Skill yang membelokkan bola (Robot Magnet) juga berada di `stepBall()`. `BEND` dan `PULL` dijaga agar bola tidak bisa mengorbit.
+
+## Ruangan tanpa akhir
+`enterRoom()` memakai salah satu `run.doors`, dan `rollDoors()` mengisi pilihan berikutnya berdasarkan posisi dalam babak. Pintu dipilih dengan klik: `showExits()` menampilkan tombolnya, dan `poke()` menangani ketukan di arena.
+
+Kekuatan pemain bertumpuk secara perkalian, sehingga musuh tumbuh eksponensial setelah ruangan ke-14 (`deep()`). Tiga batas menjaga agar run selalu berakhir: `BAG` (8 barang unik), serta syarat `ok` pada Pompa Angin dan Aspal Panas. Sebelum ada batas ini, bot yang lolos putaran pertama tidak pernah kalah lagi.
+
+`game.js` mengatur urutannya: `startRoom()` → dialog → bertarung → `afterFight()` (hadiah suasana, pulih, barang unik, naik level, bab cerita) → pintu.
+
+## Bola khusus pemain
+Sifat bola adalah angka di `CLASSES[...].stats`, jadi bekal bisa memperkuatnya.
+
+- King Sueb: `push` (jarak dorong) dan `slam` (damage benturan) dipakai `shove()`. Posisi musuh berubah seketika di state; tampilan yang menghaluskannya (`e.sx`, `e.sy`).
+- Pak Yono: `rally` = jumlah pantulan dinding beruntun sampai kritis pasti, dihitung di `bounce()` lewat `b.rail`.
+- Tikno: `ember` (bakar tambahan per panas) dan `spread` (bagian bakar yang menjalar).
+
+Gambar bola ada di `BALLS` (`pixel.js`): satu fungsi yang memberi warna untuk tiap titik di permukaan bola. `paintBall()` memutarnya sesuai arah gerak. Bekal atau barang unik dengan `cls` hanya muncul untuk pemain itu.
+
+## Damage
+`damage × tenaga bola × (1 + panas × heatStep)`, lalu ×2 jika kritis. Penjaga Tameng (dari bawah), Robot Baja (panas di bawah 3), Juragan Kota (selama punya anak buah), dan Inti Pabrik (panas tidak sesuai warnanya) menahan 70%. Di akhir tembakan, bakar memberi damage sebesar tumpukannya lalu berkurang separuh; racun memberi damage tetap; beku melewatkan satu serangan.
+
+Serangan musuh lewat `intent()`, yang juga menghitung Bantalan Siku dan Helm SNI, jadi angka di layar selalu sama dengan yang diterima (sebelum block).
+
+## Melepas bola
+Setiap pemain punya gerakan sendiri: King Sueb menendang, Pak Yono mengayun raket, Tikno melempar. `heroPose()` menentukan posisi dan pose, `drawLauncher()` menggambar bola dan cincin tenaga, `drawRacket()` mengayun raket. `launch()` memulai gerakan, dan `stepSwing()` memanggil `shoot()` tepat saat kaki, raket, atau tangan menyentuh bola (`CONTACT`).
+
+## Latihan dan adegan
+- `TUTOR` berisi langkah latihan. Setiap langkah selesai saat `done()` bernilai benar, jadi pemain belajar dengan melakukannya.
+- `playCut()` memutar adegan dari `CUTS` (`pixel.js`) dengan dialog di bawahnya. Adegan perjalanan diatur `TRAVEL` (`story.js`).
+- Di menu utama, `startDemo()` menjalankan permainan sungguhan tanpa suara sebagai latar.
+
+## Musik
+`music.js` menyintesis lagu dari pola 16 ketukan. Satu entri `TRACKS` berisi tempo, tangga nada, akor, pola, melodi, dan urutan lapisan. `chooseTrack()` (`game.js`) memilih lagu sesuai tempat. Nama babak di `SCENES` harus punya lagu dengan nama yang sama.
+
+## Seni pixel
+Arena digambar ke kanvas 220×330, lalu diperbesar dengan kelipatan bulat. Satu pixel seni sama dengan 2 satuan arena; `px()` dan `py()` mengubah koordinat arena ke pixel, termasuk menggeser untuk pagar tepi.
+
+- `sprite(w, h, draw)` memberi kuas `rect`, `block`, `oval`, `line`, dan `both` (cermin kiri kanan). Garis tepi gelap muncul otomatis. Tokoh biasa 32×34 dengan pusat hitbox di (15.5, 18), bos 72×64 dengan pusat di (35.5, 36).
+- `chibi()` adalah badan dasar tokoh manusia. Pemain digambar dari belakang di arena dan dari depan di kartu.
+- Kejenuhan warna diatur dua kenop: `SOFT_SPRITE` untuk tokoh dan kartu, `SOFT_FLOOR` untuk lantai.
+- Sprite dan lantai digambar sekali lalu disimpan di `cached()`.
+- Efek ada di `effects` (`game.js`), satu fungsi per event: `burst`, `flames`, `smoke`, `shatter`, `ring`, `star`, `scorch`, `loot`.
+- Font halaman di `style.css` dibuat dari bitmap yang sama dengan `FONT_HEX`, hanya ASCII sampai huruf z.
+
+## Menambah isi
+Semua isi berupa data di `sim.js`.
+
+- **Ruangan:** tambah peta 8×10 huruf di `ROOMS`. Legenda ada di atasnya. Setiap ruangan juga muncul dalam versi cermin, dan separuh dindingnya mendapat jenis acak. `node test.js` menolak peta yang ukurannya salah, gorong-gorongnya ganjil, musuhnya menempel dinding, atau tempat musuhnya tidak terjangkau.
+- **Bekal:** tambah satu baris di `BOONS`. `vals` berisi nilai untuk Biasa, Langka, Epik, dan Legenda; 0 berarti tidak ada di kelas itu. Sertakan `tag` (warna kartu) dan `art` (kunci ilustrasi 28×28 di `ART`, `pixel.js`).
+- **Barang unik:** tambah satu entri di `RELICS`; ilustrasinya di `ART` memakai id yang sama. Efek instan masuk ke `apply`; efek lain dicek dengan `has(run, 'id')` di tempat yang relevan.
+- **Babak:** tambah bos di `BOSSES` dan `BOSS_ROOMS`, lantai di `SCENES` dan `THEMES`, naskah di `story.js`, lalu sesuaikan `LOOP`.
+- **Kejadian:** tambah entri di `EVENTS`; setiap pilihan mengembalikan satu kalimat hasil. `when` membuatnya berantai.
+- **Jurus:** tambah entri di `SKILLS`, efek gambarnya di `effects.skill`.
+- **Suasana:** tambah entri di `TWISTS`, hadiahnya di `twistReward()`, gambarnya di `drawTwist()`.
+- **Warga baru:** sprite di `NPCS`, sapaan di `GREET`, lapak di `STALLS`, dan nama ruangannya di `SERVICES`, `ROOM_NPC`, `ROOM_NAME`, `ROOM_HINT`, serta `ICON_ROWS`.
+- **Peningkatan markas:** tambah entri di `TALENTS`.
+- **Musuh:** tambah entri di `ENEMIES` (`from` = ruangan pertama muncul), warna serpihan di `BODY`, dan sprite di `FOES` (`pixel.js`). Perilaku khusus masuk ke `enemyTurn()` atau `strike()`.
+- **Barang di arena:** tambah ke `ITEMS`, sprite-nya di `THINGS`.
+- **Lantai babak:** fungsi di `SCENES`, namanya di `THEMES`. Jaga kontrasnya tetap rendah agar musuh menonjol.
+- **Jenis dinding:** tambah ke `SPECIAL`, efeknya di `bounce()`, warnanya di `WALL_COLOR`.
+
+Jika bentuk `run` berubah, naikkan `v` di `newRun()` dan `savedRun()` agar simpanan lama diabaikan.
+
+## Balancing
+`node test.js --balance 24` memainkan 24 run per pemain sampai kalah, paling jauh 75 ruangan, dan mencetak ruangan yang dicapai pada persentil 25, 50, dan 75.
+
+- `asal`: menembak sembarangan.
+- `lihat`: mencoba 15 sudut dan hanya menilai damage yang tampak di garis bidik. Paling mirip manusia, tetapi memilih pintu dan bekal secara acak.
+- `lihat+markas penuh`: sama, dengan semua peningkatan permanen.
+- `tahu 8`: tahu hasil penuh 8 tembakan sebelum memilih.
+
+Tuas utama ada di `spawn()` dan `deep()`. Pemulihan setelah menang ada di `recover()`. Bot bukan manusia; tetap coba sendiri.
+
+## Roadmap
+- Lebih banyak kejadian berantai.

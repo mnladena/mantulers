@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b2f3a">
+<title>Mantulers</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header id="hud">
+    <button id="bagButton" aria-label="Jeda dan buka tas"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button>
+    <div id="hp"><b></b><i></i><span></span><u id="xp"></u></div>
+    <div id="gold" aria-label="Koin"><span></span></div>
+    <button id="mute" aria-label="Suara" aria-pressed="false"></button>
+  </header>
+  <div id="stage">
+    <canvas id="game" tabindex="0" aria-label="Arena. Panah kiri dan kanan untuk membidik, atas dan bawah untuk membidik halus, spasi untuk menembak dan memakai jurus."></canvas>
+    <section id="panel" tabindex="-1"></section>
+    <div id="exits" hidden></div>
+    <div id="coach" hidden></div>
+    <div id="talk" role="dialog" aria-label="Dialog" hidden></div>
+  </div>
+  <p id="tip" aria-live="polite"></p>
+</main>
+<dialog id="bag"></dialog>
+<script src="src/sim.js"></script>
+<script src="src/story.js"></script>
+<script src="src/pixel.js"></script>
+<script src="src/music.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
