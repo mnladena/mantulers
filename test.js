@@ -39,12 +39,15 @@ function bestShot(run, fight, tries) {
   return best;
 }
 // Satu run sampai mati atau sampai `cap` ruangan. Tanpa batas akhir, jadi ukurannya adalah seberapa jauh.
-function play(cls, tries, talents, cap = 75) {
+function play(cls, tries, talents, cap = S.LOOP * 3) {
   const run = S.newRun(cls, talents); let turns = 0;
-  const boons = () => { while (run.pending) { run.pending--; S.boonChoices(run)[0].apply(run); } };
+  const human = tries === 'lihat'; // memilih kartu terbaik dan pintu yang paling berguna, bukan acak
+  const boons = () => { while (run.pending) { run.pending--; const deal = S.boonChoices(run); (human ? deal.sort((a, b) => b.rarity - a.rarity) : deal)[0].apply(run); } };
+  const worthDoor = type => { const hp = run.hp / run.maxHP; return ({ treasure: 8, cards: run.gold >= 45 ? 7 : 1, elite: hp > .6 ? 6 : -1, bonus: 6, rest: hp < .6 ? 9 : 3, shop: hp < .6 && run.gold >= 20 ? 8 : run.gold >= 55 ? 5 : 0, coach: run.gold >= S.skillPrice(run) ? 5 : 0, event: 4, loan: 2 }[type] || 3) + Math.random(); };
+  const choose = () => { if (!human) return Math.floor(Math.random() * run.doors.length); const w = run.doors.map(worthDoor); return w.indexOf(Math.max(...w)); };
   boons();
   while (run.floor < cap) {
-    const type = S.enterRoom(run, Math.floor(Math.random() * run.doors.length));
+    const type = S.enterRoom(run, choose());
     assert(type);
     if (S.isFight(type)) {
       const fight = S.newFight(run, type);
@@ -112,12 +115,13 @@ for (const map of [...S.ROOMS.map(r => r.map), ...Object.values(S.BOSS_ROOMS), S
   assert(!untouched.size, `slot tak terjangkau ${[...untouched]}:\n${name}`);
 }
 
-// Pintu: bos tepat setiap ruangan kelima, selalu ada jalan, dan pintu yang tidak ada ditolak.
+// Pintu: bos tepat di ruangan terakhir tiap tempat, selalu ada jalan, dan pintu yang tidak ada ditolak.
 for (let i = 0; i < 60; i++) {
   const run = S.newRun('sueb');
-  for (let n = 1; n <= 60; n++) {
-    assert(run.doors.length >= 1 && run.doors.length <= 3); assert.strictEqual(run.doors.includes('boss'), n % 5 === 0);
-    assert.strictEqual(S.enterRoom(run, 9), null); S.enterRoom(run, run.doors.length - 1); assert.strictEqual(run.floor, n); S.rollDoors(run);
+  for (let n = 1; n <= S.LOOP * 2; n++) {
+    assert(run.doors.length >= 1 && run.doors.length <= 3); assert.strictEqual(run.doors.includes('boss'), S.spot(n).step === S.spot(n).rooms);
+    assert.strictEqual(new Set(run.doors).size, run.doors.length); assert(run.room === 'fight' || !run.doors.includes(run.room), `${run.room} dua kali berturut-turut`);
+    assert.strictEqual(S.enterRoom(run, 9), null); S.enterRoom(run, Math.floor(Math.random() * run.doors.length)); assert.strictEqual(run.floor, n); S.rollDoors(run);
   }
 }
 { // pintu dipilih dengan klik: di ruangan tenang bola tidak bisa ditembakkan
@@ -134,7 +138,7 @@ for (let i = 0; i < 60; i++) {
   for (const cls of Object.keys(S.CLASSES)) for (const id of Object.keys(S.SKILLS)) { const run = S.newRun(cls); run.floor = 5; run.skill = id; run.skillLv = 3; const f = S.newFight(run, 'fight'); S.shoot(run, f, -1.2); for (let i = 0; i < 20; i++) S.tick(run, f); if (f.phase === 'flight') assert(S.useSkill(run, f), id); for (const b of f.balls) assert(Number.isFinite(b.x + b.vx + b.power)); }
 }
 { // gudang celengan berakhir setelah tiga tembakan tanpa melukai; gelombang kedua datang sekali
-  const run = S.newRun('sueb'); run.floor = 6; const f = S.newFight(run, 'bonus'); let n = 0; f.enemies.forEach(e => e.hp = 9999);
+  const run = S.newRun('sueb'); run.floor = 4; const f = S.newFight(run, 'bonus'); let n = 0; f.enemies.forEach(e => e.hp = 9999);
   while (f.phase === 'aim') { S.shoot(run, f, -1.3); while (f.phase === 'flight' || f.phase === 'enemy') S.tick(run, f); n++; }
   assert.strictEqual(f.phase, 'won'); assert.strictEqual(n, 3); assert.strictEqual(run.hp, run.maxHP);
   let w; for (let i = 0; i < 400 && !(w && w.twist === 'gelombang'); i++) w = S.newFight(run, 'fight');
@@ -151,6 +155,11 @@ for (let i = 0; i < 60; i++) {
   for (const c of heroes) assert(T.HERO_NAMES[c] && T.INTRO[c] && T.DEATH[c], c); assert.strictEqual(T.RADIO.length, S.BOSSES.length); assert.strictEqual(T.TRAVEL.length, S.BOSSES.length);
   for (const b of S.BOSSES) for (const k of ['first', 'again', ...heroes]) assert(T.BOSS_TALK[b][k], b + k);
   for (const [who, words] of [...T.PROLOGUE, ...T.TRAVEL, ...T.CHAPTERS].flatMap(x => x.lines).concat(T.HUB.flat(), T.AFTER.flat())) { assert(who === 'hero' || T.NAMES[who] && T.ROLES[who], who); for (const c of heroes) { const t = typeof words === 'string' ? words : words[c]; assert(t && t.length < 135, `terlalu panjang untuk kotak dialog: ${t}`); } }
+  for (const b of S.BOSSES) { // balon suara muat di font pixel; ucapan setelah bertarung muat di kotak dialog
+    for (const k of ['idle', 'block', 'hurt', 'low', 'attack', 'skill']) { const list = T.BOSS_BARK[b][k]; assert(list && list.length, b + k); for (const t of list) assert(/^[ -z]{4,40}$/.test(t), t); }
+    for (const k of ['beaten', 'win', ...heroes]) assert(T.BOSS_END[b][k] && T.BOSS_END[b][k].length < 135, b + k);
+  }
+  for (const [who, t] of T.FALL_HELP) assert(T.NAMES[who] && t.length < 135, t); for (const c of heroes) assert(T.FALL_HERO[c].every(t => t.length < 135), c);
   for (const g of Object.values(T.GREET)) assert(g.first && g.again && g.cta);
   for (const who of Object.keys(T.GREET)) { // setiap tokoh menanggapi pilihan pemain
     const r = T.REACT[who]; assert(r && r.pass, who);
@@ -159,6 +168,7 @@ for (let i = 0; i < 60; i++) {
 }
 { // lagu: pola 16 ketukan, empat birama, dan ada untuk setiap tempat
   const { TRACKS } = require('./src/music.js');
+  for (const p of S.PLACES) assert(TRACKS[p.scene], p.scene);
   for (const [name, t] of Object.entries(TRACKS)) { for (const k of ['bass', 'arp', 'kick', 'snare', 'hat', 'rim', 'metal', 'tabla']) assert(!t[k] || t[k].length === 16, name + k); assert(t.lead.length === 4 && t.lead.every(l => l.length === 16), name); assert.strictEqual(t.chords.length, 4); }
 }
 
@@ -189,7 +199,7 @@ const arena = (kinds, cls = 'sueb') => {
 }
 // Garis bidik tidak mengubah state, dan sama persis dengan tembakan asli.
 for (let i = 0; i < 150; i++) {
-  const run = { ...S.newRun('sueb'), floor: 1 + i % 25 }, f = S.newFight(run, 'fight'), before = JSON.stringify([run, f]), shot = randomShot();
+  const run = { ...S.newRun('sueb'), floor: 1 + i % S.LOOP }, f = S.newFight(run, 'fight'), before = JSON.stringify([run, f]), shot = randomShot();
   const { path, hits } = S.preview(run, f, shot); assert.strictEqual(JSON.stringify([run, f]), before);
   const total = hits.reduce((n, h) => n + h.dmg, 0), end = path[path.length - 1];
   S.shoot(run, f, shot); let dealt = 0, near = Infinity;
@@ -228,6 +238,25 @@ for (let i = 0; i < 150; i++) {
   ({ run, f } = arena(['magnet'])); f.enemies[0].tx = f.enemies[0].x = 260; f.enemies[0].ty = f.enemies[0].y = 300; S.shoot(run, f, -Math.PI / 2); for (let i = 0; i < 20; i++) S.tick(run, f); assert(f.balls[0].x > 201 || f.balls[0].vx > 0, 'magnet harus menarik bola');
   ({ run, f } = arena(['juragan'])); run.gold = 3; S.endVolley(run, f); while (f.phase === 'enemy') S.tick(run, f); assert.strictEqual(run.gold, 0);
 }
+{ // letak ruangan: setiap tempat berisi `rooms` ruangan, lalu kota berulang
+  let n = 0; for (const loop of [0, 1]) S.PLACES.forEach((p, act) => { for (let step = 1; step <= p.rooms; step++) assert.deepStrictEqual(S.spot(++n), { loop, act, step, rooms: p.rooms }); });
+  assert(S.placeDone({ floor: S.PLACES[0].rooms }) && !S.placeDone({ floor: S.PLACES[0].rooms + 1 }) && !S.placeDone({ floor: 0 }));
+}
+{ // musuh dan bos baru
+  const foe = (kinds, at = {}) => { const a = arena(kinds), e = a.f.enemies[0]; a.f.enemies.forEach(o => o.hp = o.maxHP = 9999); Object.assign(e, at); return { ...a, e }; };
+  const ball = (e, dx = 0, dy = 30) => ({ x: e.x + dx, y: e.y + dy, power: 1, heat: 0, left: 8 }), hit = (a, e, b) => { const was = e.hp; a.run.crit = 0; a.run.push = 0; S.strike(a.run, a.f, b, e); return was - e.hp; };
+  const pass = a => { a.f.phase = 'aim'; S.endVolley(a.run, a.f); while (a.f.phase === 'enemy') S.tick(a.run, a.f); };
+  let a = foe(['manekin']); assert(hit(a, a.e, ball(a.e)) < hit(a, a.e, ball(a.e))); pass(a); assert.strictEqual(a.e.struck, 0);
+  a = foe(['ratu']); const took = [0, 1, 2].map(() => hit(a, a.e, ball(a.e))); assert(took[0] < took[1] && took[1] < took[2]);
+  a = foe(['kepiting']); assert(hit(a, a.e, ball(a.e, 30, 0)) < hit(a, a.e, ball(a.e, 0, 30)));
+  a = foe(['geng', 'satpam']); const near = hit(a, a.e, ball(a.e)); a.f.enemies[1].hp = 0; assert(near < hit(a, a.e, ball(a.e)));
+  a = foe(['belut']); const b = ball(a.e); hit(a, a.e, b); assert.strictEqual(b.left, 6);
+  a = foe(['camar']); a.run.floor = 1; a.f.items = [{ type: 'nasi', x: 300, y: 300, r: 14 }]; a.f.limit = 9; a.e.hp = 100; pass(a); assert(a.f.events.some(v => v.t === 'snatch') && a.e.hp > 100);
+  a = foe(['tikus']); a.run.hp = a.run.maxHP = 9999; for (let i = 0; i < 24; i++) pass(a); assert.strictEqual(S.alive(a.f).length, 4);
+  a = foe(['buaya', 'tikus']); a.run.hp = a.run.maxHP = 9999; const bite = S.intent(a.run, a.f, a.e); pass(a); assert(a.e.ethereal && !S.intent(a.run, a.f, a.e)); pass(a); assert(!a.e.ethereal && S.intent(a.run, a.f, a.e) > bite);
+  a = foe(['buaya']); pass(a); assert(!a.e.ethereal, 'tanpa anak buah tidak bisa menyelam');
+  a = foe(['kapten'], { x: 200, tx: 200, y: 104, ty: 104 }); a.run.hp = a.run.maxHP = 9999; const bare = S.intent(a.run, a.f, a.e); for (let i = 0; i < 6; i++) pass(a); assert.strictEqual(a.f.walls.filter(w => w.crate).length, 3); assert(S.intent(a.run, a.f, a.e) > bare);
+}
 { // bola sepak: mendorong, membentur dinding menambah damage, tidak pernah mendorong ke dalam dinding
   const { run, f } = arena(['geng', 'geng']), [e, o] = f.enemies; e.hp = e.maxHP = o.hp = o.maxHP = 999; e.x = e.tx = 200; e.y = e.ty = 300;
   S.shoot(run, f, -Math.PI / 2); while (!f.events.some(v => v.t === 'hit')) S.tick(run, f); assert.strictEqual(e.y, 300 - run.push); assert(!f.events.some(v => v.t === 'slam'));
@@ -246,5 +275,5 @@ for (const cls of Object.keys(S.CLASSES)) for (let i = 0; i < 60; i++) { // beka
   const run = S.newRun(cls); { const deal = S.boonChoices(run); assert(deal.every(b => !b.cls || b.cls === cls)); assert.strictEqual(new Set(deal.map(b => b.name)).size, 3); } assert(S.relicChoices(run, 3).every(id => !S.RELICS[id].cls || S.RELICS[id].cls === cls));
 }
 // Run utuh dengan semua class selesai tanpa macet.
-for (const cls of Object.keys(S.CLASSES)) for (let i = 0; i < 8; i++) play(cls, 2, {}, 30);
+for (const cls of Object.keys(S.CLASSES)) for (let i = 0; i < 8; i++) play(cls, 2, {}, S.LOOP + 4);
 console.log('OK');

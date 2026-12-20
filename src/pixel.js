@@ -229,7 +229,61 @@ const FOES = {
     p.oval(15.5, 12 + f, 8.4, 7.8, '#3c5238', .2, (x, y) => y >= 16 + f); p.rect(9, 12 + f, 14, 4, INK); p.oval(19, 13.5 + f, 2.6, 2.6, '#ff5a4a', .3); p.rect(11, 13 + f, 3, 2, '#8fb08a');
     p.line(6, 30, 6, 8, '#565b78', 3); p.rect(5, 4, 2, 5, '#8d97b5'); p.rect(8, 16, 2, 5, INK); p.rect(4, 23, 5, 6, '#8a5a34');
   },
+  manekin(p, f) { // boneka toko tanpa wajah, masih berlabel harga
+    p.rect(14, 24, 4, 5, '#8d97ab'); p.oval(15.5, 29, 6, 1.8, '#8d97ab', .2);
+    p.oval(15.5, 21, 6, 5.4, '#c8518a', .2); p.rect(10, 24, 12, 3, '#a83f74'); p.line(8, 18, 5, 24 - f * 2, '#ecdfd0', 3); p.line(23, 18, 27, 13 + f * 2, '#ecdfd0', 3);
+    p.rect(14, 15, 4, 3, '#cfc0b0'); p.oval(15.5, 9, 6.4, 7, '#ecdfd0', .2); p.line(15, 4, 15, 14, '#cfc0b0'); p.line(10, 9, 21, 9, '#cfc0b0');
+    p.block(20, 18 + f, 7, 5, '#ffd23a'); p.rect(22, 20 + f, 3, 1, '#c9463c');
+  },
+  satpam(p, f) {
+    chibi(p, f, { skin: '#b87a50', hair: '#26304f', top: '#e8e6de', sleeve: '#e8e6de', legs: '#26304f', shoes: '#16181d', angry: true });
+    p.oval(15.5, 6 + f, 9.6, 4, '#26304f', .25); p.rect(8, 8 + f, 16, 2, '#16181d'); p.rect(14, 4 + f, 4, 3, '#ffd23a'); p.rect(12, 17 + f, 7, 1, '#2a1c1a');
+    p.rect(15, 20 + f, 2, 6, '#26304f'); p.rect(10, 21 + f, 3, 2, '#ffd23a'); p.rect(9, 25 + f, 13, 1, '#16181d');
+    p.block(24, 12 + f, 5, 9, '#3a3f50'); p.line(28, 12 + f, 28, 7 + f, '#8d97ab'); p.rect(25, 14 + f, 3, 2, f ? '#9be564' : '#ff5a4a'); p.line(4, 26, 6, 16, '#4a3428', 2);
+  },
+  tikus(p, f) {
+    p.line(24, 23, 30, 19 - f * 2, '#d99a9a', 2); p.oval(16, 20, 8.6, 6.6, '#7d7688', .28); p.oval(11, 16 + f, 6, 5, '#8a8296', .24);
+    for (const x of [8, 15]) { p.oval(x, 11 + f, 3, 3, '#8a8296'); p.oval(x, 11 + f, 1.4, 1.4, '#e8a8a8', 0); }
+    p.rect(8, 15 + f, 2, 2, '#ff5a4a'); p.rect(13, 15 + f, 2, 2, '#ff5a4a'); p.rect(10, 18 + f, 3, 2, '#e8a8a8'); p.rect(11, 20 + f, 2, 2, '#ffffff'); p.rect(11 - f, 26, 3, 2, '#d99a9a'); p.rect(19 + f, 26, 3, 2, '#d99a9a');
+  },
+  belut(p, f) { // badan melingkar, kepala di atas
+    p.oval(15.5, 22, 11, 6.6, '#3f7f8f', .28); p.oval(15.5, 21, 5, 2.6, '#244b58', 0); p.line(7, 19, 12, 10 + f, '#3f7f8f', 6); p.oval(15.5, 10 + f, 7, 6, '#4a93a4', .24);
+    p.rect(11, 8 + f, 3, 3, '#f5edd0'); p.rect(18, 8 + f, 3, 3, '#f5edd0'); p.set(12, 9 + f, INK); p.set(19, 9 + f, INK); p.rect(11, 13 + f, 9, 1, INK); p.set(12, 14 + f, '#ffffff'); p.set(18, 14 + f, '#ffffff');
+    for (const [x, y] of f ? [[6, 22], [14, 26], [23, 23]] : [[8, 25], [17, 27], [25, 20]]) { p.rect(x, y, 2, 2, '#ffe14a'); p.set(x + 2, y - 1, '#ffe14a'); } p.line(26, 12, 28, 7 + f, '#ffe14a'); p.line(4, 10 + f, 3, 5, '#ffe14a');
+  },
+  kepiting(p, f) {
+    for (const y of [20, 23, 26]) p.both(m => p.line(m(9), y, m(4), y + 3 - (y === 23 ? f : 0), '#a83a2c', 2));
+    p.both(m => { p.line(m(8), 17, m(4), 12 - f, '#c94a36', 3); p.oval(m(4), 8 - f, 3.8, 4.4, '#e0583f', .28); p.rect(m(4), 3 - f, 1, 4, INK); });
+    p.oval(15.5, 20, 9.6, 7.4, '#d9503a', .3); p.both(m => { p.rect(m(12), 9 + f, 1, 5, '#a83a2c'); p.oval(m(12), 8 + f, 2, 2, '#ffffff', 0); p.set(m(12), 8 + f, INK); }); p.rect(12, 21, 8, 2, INK); for (const x of [13, 15, 17]) p.set(x, 21, '#ffffff'); p.rect(11, 16, 3, 1, '#f5a08a');
+  },
+  camar(p, f) {
+    p.both(m => { p.line(m(9), 17, m(2), f ? 10 : 20, '#b9c2d0', 4); p.line(m(4), f ? 11 : 20, m(1), f ? 8 : 23, '#4a5068', 2); });
+    p.rect(13, 26, 1, 4, '#e8a23a'); p.rect(18, 26, 1, 4, '#e8a23a'); p.oval(15.5, 19, 7, 7.6, '#f4f4f0', .18); p.oval(15.5, 10, 6, 5.6, '#f4f4f0', .14);
+    p.rect(11, 9, 2, 3, INK); p.rect(19, 9, 2, 3, INK); p.line(10, 7, 13, 8, INK); p.line(21, 7, 18, 8, INK); p.block(13, 12, 6, 4, '#f0a03a'); p.rect(13, 14, 6, 1, INK); p.rect(9, 20, 13, 2, '#34508f'); p.rect(9, 23, 13, 1, '#34508f');
+  },
   // Bos 72x64, titik tengah (35.5, 36).
+  ratu(p, f) { // manekin bermahkota emas, gaun obral, dua kantong belanja
+    for (let i = 0; i < 22; i++) p.rect(26 - i * .62, 38 + i, 19 + i * 1.24, 1, i % 6 < 3 ? '#e0447c' : '#f07aa4'); p.rect(13, 59, 46, 2, '#ffd23a');
+    p.both(m => { p.line(m(26), 34, m(14), 41 + f, '#ecdfd0', 4); p.line(m(14), 41 + f, m(11), 46 + f, '#ecdfd0', 3); });
+    for (const [x, c] of [[4, '#f1ead8'], [54, '#7fd0d8']]) { p.rect(x + 3, 43 + f, 1, 4, '#8a5a34'); p.rect(x + 10, 43 + f, 1, 4, '#8a5a34'); p.block(x, 46 + f, 14, 13, c); p.line(x + 4, 55 + f, x + 10, 49 + f, '#c9463c', 2); }
+    p.rect(33, 28, 6, 4, '#cfc0b0'); p.oval(35.5, 37, 11, 8, '#e0447c', .24); p.oval(35.5, 33, 8, 2.4, '#ffd23a', .2);
+    p.oval(35.5, 18 + f, 16, 12, '#ffd9a0', .24); p.oval(35.5, 20 + f, 10.4, 10, '#ecdfd0', .16, (x, y) => y > 13 + f);
+    p.both(m => { p.oval(m(30.5), 20 + f, 4, 3.4, INK, 0); p.line(m(28), 21 + f, m(31), 18 + f, '#ff9cc4'); }); p.rect(34, 19 + f, 4, 1, INK); p.rect(32, 26 + f, 8, 2, '#d0304a'); p.rect(33, 26 + f, 6, 1, '#ffffff');
+    p.rect(24, 8 + f, 24, 4, '#ffd23a'); for (const [x, h] of [[24, 4], [30, 6], [35, 7], [40, 6], [45, 4]]) { p.rect(x, 8 + f - h, 3, h, '#ffd23a'); p.set(x + 1, 8 + f - h, '#e0447c'); } p.block(50, 5 + f, 12, 8, '#e8412f'); p.line(53, 11 + f, 59, 6 + f, '#ffffff'); p.set(53, 7 + f, '#ffffff'); p.set(59, 10 + f, '#ffffff');
+  },
+  buaya(p, f) { // moncong menghadap pemain
+    p.line(52, 20, 66, 10 + f * 2, '#4f8a56', 7); p.line(64, 12 + f * 2, 69, 5 + f * 2, '#4f8a56', 4); p.oval(35.5, 24, 24, 15, '#5a9a60', .28); for (let i = 0; i < 5; i++) for (let k = 0; k < 2; k++) p.block(20 + i * 7 + k * 3, 11 + k * 7, 4, 4, '#3f7548');
+    p.both(m => { p.line(m(15), 28, m(6), 36, '#4f8a56', 6); p.oval(m(5), 38, 4, 3, '#5a9a60'); for (const d of [-3, 0, 3]) p.set(m(5 + d), 41, '#f5edd0'); });
+    p.oval(35.5, 35, 19, 12, '#66a96a', .26); p.both(m => { p.oval(m(24), 24, 6, 6, '#66a96a', .24); p.oval(m(24), 24, 3.8, 3.8, '#ffe14a', 0); p.rect(m(24), 21, 1, 7, INK); p.line(m(19), 19, m(28), 21, '#3f7548', 2); });
+    p.oval(35.5, 47, 14, 11, '#66a96a', .26); p.both(m => p.oval(m(31), 41, 2, 1.6, INK, 0)); p.oval(35.5, 53 + f, 13, 6, '#8a2f3a', 0, (x, y) => y > 50); p.oval(35.5, 57 + f, 11, 4, '#8fc08a', .2, (x, y) => y > 56 + f);
+    for (let i = 0; i < 7; i++) { p.rect(24 + i * 3.6, 50, 2, 3, '#ffffff'); if (i % 2) p.rect(24 + i * 3.6, 55 + f, 2, 2, '#ffffff'); } p.block(26, 3, 20, 6, '#f0a03a'); p.rect(23, 8, 26, 2, '#d98525'); p.rect(34, 4, 4, 3, '#fff3b0');
+  },
+  kapten(p, f) { // pelaut berbadan peti kemas, satu tangan kait derek
+    p.block(22, 54, 9, 8, '#3a3f50'); p.block(41, 54, 9, 8, '#3a3f50'); p.block(13, 32, 46, 24, '#c9553c'); for (let x = 16; x < 58; x += 4) p.rect(x, 34, 1, 20, '#97392a'); p.rect(13, 43, 46, 1, '#97392a'); p.block(28, 37, 16, 10, '#f1ead8'); p.rect(30, 40, 12, 1, '#34508f'); p.rect(30, 43, 8, 1, '#34508f');
+    p.line(13, 36, 5, 44 + f, '#26304f', 6); p.line(5, 46 + f, 5, 51 + f, '#8d97ab', 2); p.line(5, 52 + f, 10, 55 + f, '#c5cde0', 2); p.line(10, 55 + f, 11, 50 + f, '#c5cde0', 2); p.line(58, 36, 65, 26 - f, '#26304f', 6); p.oval(66, 23 - f, 3.6, 3.6, '#d49a6a'); p.line(66, 20 - f, 66, 9 - f, '#8a5a34', 2); p.block(61, 4 - f, 10, 8, '#3f8f74');
+    p.oval(35.5, 22 + f, 13, 11, '#d49a6a', .18); p.oval(35.5, 27 + f, 14, 9, '#f4f4f0', .2, (x, y) => y > 24 + f); p.rect(31, 27 + f, 9, 2, '#8a3a2a'); p.rect(28, 18 + f, 3, 4, INK); p.set(28, 18 + f, '#ffffff'); p.oval(42, 20 + f, 4, 3.4, INK, 0); p.line(32, 14 + f, 46, 19 + f, INK);
+    p.oval(35.5, 8 + f, 16, 6.4, '#f4f4f0', .2); p.rect(21, 11 + f, 30, 3, '#26304f'); p.rect(19, 14 + f, 33, 1, INK); p.rect(34, 5 + f, 3, 6, '#ffd23a'); p.rect(32, 9 + f, 7, 1, '#ffd23a');
+  },
   motor(p, f) {
     p.both(m => { p.block(Math.min(m(17), m(22)), 44, 6, 14, '#a9b2c9'); p.rect(Math.min(m(18), m(21)), 56, 4, 3, f ? '#ff9a3d' : '#ffd23a'); });
     p.oval(35.5, 52, 6, 10, '#33364f'); p.rect(34, 43, 4, 19, '#565b78'); for (let y = 44; y < 62; y += 3) p.rect(34, y + f, 4, 1, INK);
@@ -274,7 +328,7 @@ const FOES = {
     for (const [x, y] of [[35, 10], [35, 51], [15, 31], [55, 31], [21, 17], [49, 17]]) p.rect(x, y, 2, 2, b); p.rect(31, 3, 9, 6, '#8d97b5'); p.rect(34, 0, 3, 3, a);
   },
 };
-const BIG = { motor: true, juragan: true, ekskavator: true, kereta: true, inti: true };
+const BIG = Object.fromEntries(BOSSES.map(kind => [kind, true]));
 const foeSprite = (kind, f, hot = false) => cached(`foe-${kind}-${f}-${hot}`, () => sprite(BIG[kind] ? 72 : 32, BIG[kind] ? 64 : 34, p => FOES[kind](p, f, hot)));
 
 // ---------- Bola ----------
@@ -384,6 +438,7 @@ const thingSprite = type => cached('thing-' + type, () => sprite(15, 15, THINGS[
 
 const ICON_ROWS = {
   fight: ['#.......#', '##.....##', '.##...##.', '..##.##..', '...###...', '.#.###.#.', '..##.##..', '.##...##.', '##.#.#.##'],
+  exit: ['#####....', '#...#....', '#.....#..', '#.....##.', '#..######', '#.....##.', '#.....#..', '#...#....', '#####....'],
   elite: ['..#####..', '.#######.', '#########', '#..###..#', '#..###..#', '####.####', '.#######.', '..#.#.#..', '..#.#.#..'],
   shop: ['...###...', '..#...#..', '..#...#..', '#########', '#########', '##.###.##', '###...###', '#########', '.#######.'],
   treasure: ['.#######.', '####.####', '####.####', '.........', '####.####', '###...###', '####.####', '#########', '.#######.'],
@@ -463,11 +518,13 @@ const PROPS = {
   ac: p => { p.block(1, 1, 16, 12, '#dfe3ee'); p.oval(7, 7, 4.4, 4.4, '#7f88a8', .2); p.line(4, 7, 10, 7, '#dfe3ee'); p.line(7, 4, 7, 10, '#dfe3ee'); p.rect(13, 4, 3, 1, '#7f88a8'); p.rect(13, 6, 3, 1, '#7f88a8'); },
   toren: p => { p.oval(12, 12, 11, 11, '#ff8a3a', .28); p.oval(12, 11, 7, 7, '#ffa45c', .25); p.oval(12, 11, 2.6, 2.6, '#d9602a', 0); },
   drum: p => { p.oval(8, 8, 7, 7, '#d08a3a', .3); p.oval(8, 7, 5, 5, '#b5702c', .2); p.rect(9, 5, 2, 2, INK); },
+  manekin: p => { p.rect(7, 12, 3, 3, '#8d97ab'); p.oval(8, 9, 4, 4, '#b98aa5', .2); p.oval(8, 4, 3, 3.4, '#ecdfd0', .2); },
+  jangkar: p => { p.oval(8, 3, 2.6, 2.4, '#8d97ab', .2); p.rect(7, 4, 3, 10, '#8d97ab'); p.rect(4, 6, 9, 2, '#8d97ab'); p.line(2, 10, 7, 14, '#8d97ab', 2); p.line(14, 10, 9, 14, '#8d97ab', 2); },
   lampion: p => { p.rect(5, 0, 2, 2, '#ffd23a'); p.oval(6, 6, 5, 4.6, '#ff5a4a', .34); p.rect(4, 3, 1, 7, '#ffb08a'); p.rect(5, 11, 2, 3, '#ffd23a'); },
 };
 // Pintu keluar 46x27: rolling door yang terangkat, dengan papan nama di atasnya.
 const doorSprite = type => cached('door-' + type, () => sprite(48, 28, p => {
-  const c = { fight: '#b5584a', elite: '#8f4f7a', boss: '#a83a35', shop: '#5f9a68', treasure: '#c08a45', rest: '#5f86ad', loan: '#6a5a8f', event: '#c9a24c', cards: '#7a5fa8', coach: '#3f8f7a', bonus: '#c97f4a' }[type];
+  const c = { fight: '#b5584a', exit: '#4a8f62', elite: '#8f4f7a', boss: '#a83a35', shop: '#5f9a68', treasure: '#c08a45', rest: '#5f86ad', loan: '#6a5a8f', event: '#c9a24c', cards: '#7a5fa8', coach: '#3f8f7a', bonus: '#c97f4a' }[type];
   p.block(1, 1, 46, 26, '#5d6475'); p.rect(5, 12, 38, 15, '#14151d'); p.rect(5, 12, 38, 3, '#8b92a3'); p.rect(5, 13, 38, 1, '#6a7183'); p.block(3, 1, 42, 10, c); p.rect(9, 22, 30, 5, '#f0d48a'); p.rect(13, 18, 22, 4, '#a8925f');
 }));
 const prop = name => cached('prop-' + name, () => sprite(...({ toren: [25, 25], ac: [18, 14], lampion: [13, 15] }[name] || [17, 17]), PROPS[name]));
@@ -507,6 +564,40 @@ const SCENES = {
     for (const x of [24, 66, 142, 184]) paintStamp(c, prop('lampion'), x, 11);
     paintStamp(c, prop('peti'), -4, 302); paintStamp(c, prop('peti'), 206, 302);
   },
+  mal(c, rnd) {
+    paintFloor(c, rnd, '#a998ae', '#8f7f98', 26, 26);
+    c.fillStyle = '#8f5f82'; c.fillRect(88, 20, 44, 298); c.fillStyle = '#b98aa5'; for (const x of [90, 128]) c.fillRect(x, 20, 2, 298); c.globalAlpha = .45; c.fillStyle = '#a998ae'; c.fillRect(88, 20, 44, 298); c.globalAlpha = 1; // karpet
+    paintShade(c);
+    paintFence(c, '#d9c9b8', '#b9a48f', () => {
+      for (const [x, a] of [[14, '#e0447c'], [64, '#3f9fa8'], [114, '#e0a33a'], [164, '#7a5fc0']]) { c.fillStyle = INK; c.fillRect(x, 1, 42, 17); c.fillStyle = a; c.fillRect(x + 1, 2, 40, 5); c.fillStyle = '#fff3dc'; c.fillRect(x + 8, 4, 18, 1); c.fillStyle = '#9fd3e0'; c.fillRect(x + 1, 8, 40, 9); c.fillStyle = '#d3eef5'; for (let i = 0; i < 4; i++) c.fillRect(x + 5 + i, 15 - i * 2, 2, 2); c.fillStyle = INK; c.fillRect(x + 20, 8, 1, 9); } // etalase
+      for (let y = 22; y < VH; y += 30) for (const x0 of [0, 209]) { c.fillStyle = '#a08c78'; c.fillRect(x0, y, 11, 2); c.fillStyle = '#e0447c'; c.fillRect(x0 + 2, y + 8, 7, 12); c.fillStyle = '#fff3dc'; c.fillRect(x0 + 4, y + 11, 3, 1); c.fillRect(x0 + 4, y + 14, 3, 1); } // spanduk diskon
+    });
+    paintStamp(c, prop('pot'), -4, 130); paintStamp(c, prop('pot'), 206, 130); paintStamp(c, prop('manekin'), -3, 250); paintStamp(c, prop('manekin'), 206, 70); paintStamp(c, prop('manekin'), 206, 290);
+  },
+  kolong(c, rnd) {
+    paintFloor(c, rnd, '#5f7f78', '#4a665f', 22, 16);
+    c.fillStyle = '#3f6f78'; c.fillRect(84, 20, 52, 298); c.fillStyle = '#4f8590'; for (let y = 24; y < 316; y += 11) c.fillRect(88 + y * 7 % 30, y, 14, 1); c.fillStyle = '#39544e'; c.fillRect(82, 20, 3, 298); c.fillRect(135, 20, 3, 298); // saluran air
+    c.globalAlpha = .4; c.fillStyle = '#5f7f78'; c.fillRect(84, 20, 52, 298); c.globalAlpha = 1;
+    for (const [x, y] of [[30, 110], [166, 210], [40, 270]]) { c.fillStyle = '#4a665f'; c.fillRect(x, y, 24, 14); c.fillStyle = INK; for (let i = 0; i < 6; i++) c.fillRect(x + 3 + i * 3, y + 2, 1, 10); }
+    paintShade(c);
+    paintFence(c, '#54635f', '#3f4b48', () => {
+      for (let y = 0; y < VH; y += 6) for (const x0 of [0, 210]) { c.fillStyle = '#414e4a'; c.fillRect(x0, y, 10, 1); c.fillRect(x0 + (y % 12 ? 3 : 7), y, 1, 6); }
+      for (const x of [44, 110, 176]) { for (let d = 9; d > 0; d--) { const half = Math.round(Math.sqrt(81 - d * d)); c.fillStyle = d > 7 ? '#8a9a94' : INK; c.fillRect(x - half, 18 - d, half * 2, 1); } c.fillStyle = '#4f8590'; c.fillRect(x - 5, 16, 10, 3); } // mulut pipa
+      c.fillStyle = '#b5673f'; c.fillRect(0, 2, VW, 4); c.fillStyle = '#d98a5c'; c.fillRect(0, 2, VW, 1); c.fillStyle = '#7f4630'; for (let x = 20; x < VW; x += 44) c.fillRect(x, 1, 5, 6);
+    });
+    for (const [x, y] of [[16, 60], [202, 150], [16, 240], [200, 300]]) paintTuft(c, x, y); paintStamp(c, prop('tong'), -4, 176); paintStamp(c, prop('tong'), 206, 40); paintStamp(c, prop('drum'), 206, 250);
+  },
+  pelabuhan(c, rnd) {
+    for (let y = 12, i = 0; y < VH; y += 13, i++) { c.fillStyle = shade('#8f7458', (rnd() - .5) * .22); c.fillRect(12, y, 196, 13); c.fillStyle = '#6e573f'; c.fillRect(12, y, 196, 1); c.fillRect(40 + i * 71 % 150, y, 1, 13); c.fillStyle = '#5a4632'; for (const x of [17, 203]) c.fillRect(x, y + 6, 1, 1); } // papan dermaga
+    c.globalAlpha = .5; c.fillStyle = '#d9b34a'; for (let i = 0; i < 12; i++) c.fillRect(30 + i * 14, 198, 8, 3); c.fillStyle = '#c9b48f'; for (let a = 0; a < 6.3; a += .05) for (const r of [12, 8, 4]) c.fillRect(58 + Math.cos(a) * r | 0, 262 + Math.sin(a) * r | 0, 2, 1); c.globalAlpha = 1; // garis muat dan gulungan tambang
+    paintShade(c);
+    paintFence(c, '#3f7f9f', '#2f6580', () => {
+      c.fillStyle = '#6fb0c8'; for (let y = 24; y < VH; y += 13) for (const x0 of [1, 211]) { c.fillRect(x0 + y % 4, y, 5, 1); c.fillRect(x0 + 2 - y % 3, y + 6, 3, 1); } for (let x = 4; x < VW; x += 17) c.fillRect(x, 324 + x % 3, 7, 1);
+      for (const [x, a] of [[12, '#c9553c'], [60, '#3f8f74'], [108, '#d9a33a'], [156, '#4f76a8']]) { c.fillStyle = INK; c.fillRect(x, 0, 47, 18); c.fillStyle = a; c.fillRect(x + 1, 1, 45, 16); c.fillStyle = shade(a, -.3); for (let i = 4; i < 45; i += 4) c.fillRect(x + i, 2, 1, 14); c.fillStyle = shade(a, .3); c.fillRect(x + 1, 1, 45, 1); } // peti kemas
+    });
+    for (const y of [70, 170, 270]) for (const x of [0, 209]) { c.fillStyle = INK; c.fillRect(x, y, 11, 9); c.fillStyle = '#8d97ab'; c.fillRect(x + 1, y + 1, 9, 4); c.fillStyle = '#5f677a'; c.fillRect(x + 3, y + 5, 5, 3); } // tambatan
+    paintStamp(c, prop('jangkar'), 204, 300); paintStamp(c, prop('peti'), -4, 220); paintStamp(c, prop('peti'), 206, 120);
+  },
   atap(c, rnd) {
     paintFloor(c, rnd, '#4fae6e', '#469f64', 40, 20); // lapangan futsal di atap
     c.fillStyle = '#d9f5dd'; c.fillRect(20, 30, 180, 2); c.fillRect(20, 308, 180, 2); c.fillRect(20, 30, 2, 280); c.fillRect(198, 30, 2, 280); c.fillRect(20, 168, 180, 2);
@@ -545,7 +636,6 @@ const SCENES = {
     paintStamp(c, prop('drum'), -3, 200); paintStamp(c, prop('drum'), 206, 120); paintStamp(c, prop('drum'), 206, 136); paintStamp(c, prop('peti'), -5, 60);
   },
 };
-const THEMES = [{ name: 'Gang Sempit', scene: 'gang' }, { name: 'Pasar Malam', scene: 'pasar' }, { name: 'Atap Kota', scene: 'atap' }, { name: 'Stasiun Terakhir', scene: 'stasiun' }, { name: 'Kawasan Pabrik', scene: 'pabrik' }];
 const floorImage = scene => cached('floor-' + scene, () => { const c = newCanvas(VW, VH); const q = c.getContext('2d'); SCENES[scene](q, seeded(91));
   const img = q.getImageData(0, 0, VW, VH), d = img.data; // lantai dibuat lebih kalem daripada tokoh
   for (let i = 0; i < d.length; i += 4) { const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; for (let k = 0; k < 3; k++) d[i + k] = (d[i + k] + (l - d[i + k]) * SOFT_FLOOR) * .9 + 6; }
@@ -608,6 +698,24 @@ const CUTS = {
     paintSky(q, ['#2a2750', '#35305e', '#453a6c', '#5a4575', '#75527a', '#8f6078']); paintStars(q, t); paintCity(q, 210, '#3a3560', '#8a6f86', t * .4, 3); paintCity(q, 222, '#2d2a4a', '#c99a6a', t * .9, 5); paintRoad(q, 218, t, 2.2);
     const y = 178 + (t >> 3 & 1); paint(q, 70, y + 18, 62, 4, '#b0564c'); paint(q, 64, y + 4, 30, 22, '#b0564c'); paint(q, 64, y + 4, 30, 3, '#d98a6a'); paint(q, 60, y - 16, 36, 5, '#e0b35a'); paint(q, 62, y - 11, 2, 16, '#6b4a34'); paint(q, 93, y - 11, 2, 16, '#6b4a34');
     stamp(q, heroSprite(cls, 0, false).image, 63, y - 12); paint(q, 64, y + 14, 30, 12, '#964840'); stamp(q, npcSprite('ujang').image, 116, y - 14); paint(q, 112, y + 12, 22, 3, '#22242e'); paintWheel(q, 74, y + 32, 11, -t); paintWheel(q, 92, y + 32, 11, -t); paintWheel(q, 136, y + 32, 11, -t);
+  },
+  eskalator(q, t, cls) {
+    paint(q, 0, 0, VW, VH, '#3f384f'); for (let i = 0; i < 4; i++) { const x = i * 58 - 4; paint(q, x, 46, 50, 58, INK); paint(q, x + 2, 48, 46, 54, '#5a6f86'); paint(q, x + 2, 48, 46, 13, ['#a8456c', '#3f8088', '#b08540', '#6a58a0'][i]); small(q, ['50%', '70%', '90%', '120%'][i], x + 25, 55); stamp(q, foeSprite('manekin', (t >> 5) + i & 1).image, x + 9, 68); } paint(q, 0, 104, VW, 5, '#75647f');
+    if (t % 80 < 60) small(q, 'OBRAL SAMPAI 23.59', 110, 124, '#f0cf7a'); paint(q, 0, 270, VW, 60, '#584c66'); for (let x = 0; x < VW; x += 22) paint(q, x, 270, 11, 60, '#62566f');
+    const at = x => 278 - x * .62; for (let x = -14 + t * .5 % 14; x < 234; x += 14) { const y = at(x + 7); paint(q, x, y, 15, 90, '#2f3442'); paint(q, x, y, 15, 3, '#aab3c4'); paint(q, x + 13, y + 3, 1, 6, '#6a7387'); } // anak tangga naik
+    stamp(q, heroSprite(cls, 0, false).image, 112, at(128) - 29); stamp(q, npcSprite('ujang').image, 64, at(80) - 29);
+    for (let x = 0; x < VW; x += 2) { paint(q, x, at(x) + 12, 2, 4, '#23252f'); paint(q, x, at(x) + 16, 2, 2, '#b0564c'); paint(q, x, at(x) + 18, 2, 60, '#4a5268'); } // pegangan depan
+  },
+  pipa(q, t, cls) { // meluncur turun di dalam pipa
+    paint(q, 0, 0, VW, VH, '#1c2a2c'); for (let i = 9; i >= 0; i--) { const z = (i + t * .05 % 1) / 10, r = Math.max(4, 200 * z ** 1.6), x = 110 + Math.sin(t * .02 + z * 3) * 22 * (1 - z), y = 150 + Math.cos(t * .017 + z * 2) * 16 * (1 - z); q.fillStyle = shade('#4f7a72', -.75 + Math.round(z * 14) / 20); for (let d = -Math.round(r); d <= r; d += 2) { const half = Math.sqrt(Math.max(0, r * r - d * d)); q.fillRect(Math.round(x - half), Math.round(y + d), Math.round(half * 2), 2); } }
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, z = (t * .02 + i * .137) % 1, r = 12 + z * z * 170; paint(q, 110 + Math.cos(a) * r, 150 + Math.sin(a) * r, 1 + z * 3, 1 + z * 3, '#9fd0d0'); }
+    const x = 78 + Math.sin(t * .07) * 12, y = 148 - Math.abs(Math.sin(t * .1)) * 7; stamp(q, heroSprite(cls, t >> 3 & 1, false, 'angkat').image, x, y, 2); for (let i = 0; i < 9; i++) paint(q, x + 2 + i * 7, y + 60 + (i + (t >> 2)) % 3 * 3, 5, 3, '#cfeaea'); if (t % 50 < 34) small(q, 'WUUUSSS', 110, 70, '#f5f3ea', 2);
+  },
+  perahu(q, t, cls) {
+    paintSky(q, ['#1f2a44', '#263552', '#304463', '#3d5672', '#50697d', '#6a7d86']); paintStars(q, t); for (let d = -15; d <= 15; d++) { const half = Math.floor(Math.sqrt(225 - d * d)); paint(q, 168 - half, 66 + d, half * 2 + 1, 1, '#efe6c8'); }
+    paintCity(q, 176, '#2b3a54', '#7d8a92', t * .15, 3); for (const [x, h] of [[18, 74], [120, 92]]) { paint(q, x, 176 - h, 4, h, '#39465f'); paint(q, x - 12, 176 - h, 46, 4, '#39465f'); paint(q, x + 28, 180 - h, 1, 24, '#6a7690'); paint(q, x + 22, 204 - h, 13, 8, '#a8543f'); } // derek
+    paint(q, 0, 176, VW, VH, '#2c5068'); for (let i = 0; i < 60; i++) { const y = 180 + i * 37 % 148; paint(q, (i * 53 + t * (.2 + y * .002)) % 240 - 12, y, 5 + y % 9, 1, i % 3 ? '#4f7f98' : '#7fb0c2'); } for (let y = 178; y < 300; y += 5) paint(q, 162 + Math.sin(y + t * .05) * 5, y, 14, 2, '#8fa9a8'); // pantulan bulan
+    const y = 200 + Math.round(Math.sin(t * .05) * 3); stamp(q, heroSprite(cls, 0, false).image, 68, y - 18); stamp(q, npcSprite('ujang').image, 122, y - 18); for (let i = 0; i < 15; i++) { paint(q, 48 + i, y + 8 + i, 124 - i * 2, 1, INK); paint(q, 50 + i, y + 8 + i, 120 - i * 2, 1, i < 3 ? '#d9a35a' : i % 5 ? '#95603f' : '#75462c'); } const s = Math.sin(t * .08); for (let d = 0; d < 34; d++) paint(q, 146 + d * .55 * (1 + s * .4), y + d, 2, 2, '#c9a06a');
   },
   lift(q, t, cls) {
     paint(q, 0, 0, VW, VH, '#39404f'); for (let i = -1; i < 6; i++) { const y = (t * 1.5 + i * 70) % 420 - 70; paint(q, 0, y, VW, 8, '#545d70'); paint(q, 0, y + 8, VW, 2, '#2a2f3b'); for (const x of [10, 182]) { paint(q, x, y + 22, 28, 34, '#4a5263'); paint(q, x + 4, y + 26, 20, 26, (i + (t * 1.5 / 420 | 0)) % 2 ? '#e0c580' : '#333a49'); } }

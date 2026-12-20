@@ -33,11 +33,11 @@ Buka `index.html` di browser modern. Tidak perlu server atau internet.
 ## Alur permainan
 - **Mulai:** menu utama, prolog, pilih pemain, lalu latihan singkat pada permainan pertama. Semuanya bisa dilewati dan diputar ulang.
 - **Ruangan:** bersihkan ruangan, lalu klik jalan berikutnya di bawah layar atau pintunya di tembok atas.
-- **Bertarung:** lawan biasa, preman (berhadiah barang unik), dan gudang celengan (tiga tembakan, tanpa serangan). Setiap ruangan kelima adalah bos.
+- **Bertarung:** lawan biasa, preman (berhadiah barang unik), dan gudang celengan (tiga tembakan, tanpa serangan). Ruangan terakhir di tiap tempat adalah bos, dan pintu sesudahnya adalah jalan keluar ke tempat berikutnya.
 - **Suasana:** sebagian ruangan punya aturan tambahan, yaitu dua gelombang, mati lampu, hujan, kejar waktu, dan pasar tumpah.
 - **Warga:** Ses Gina menjual kartu, Coach Deni melatih jurus, Bu Tari menjual makanan, Ujang membagi paket, Bu Broto menyewakan kamar, Om Bram meminjamkan barang unik. Ada juga 16 kejadian.
 - **Kartu:** naik level memberi satu kartu bekal. Kelasnya Biasa, Langka, Epik, dan Legenda. Tas memuat 8 barang unik.
-- **Putaran:** lima babak berisi 25 ruangan. Setelah itu kota terulang, lebih sulit, dengan aturan malam tambahan.
+- **Putaran:** delapan tempat berisi 56 ruangan (6 sampai 8 per tempat). Setelah itu kota terulang, lebih sulit, dengan aturan malam tambahan.
 - **Markas:** saat tumbang kamu membawa pulang baut untuk peningkatan permanen.
 - **Catatan:** cerita utama terbuka satu bab setiap kali Inti dikalahkan.
 

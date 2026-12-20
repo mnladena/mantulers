@@ -3,7 +3,26 @@
 // dan menguras fight.events. Semua state berupa data polos sehingga aman di-JSON-kan.
 
 const W = 400, H = 600, ORIGIN = { x: 200, y: 512 }, HERO = { x: 200, y: 578, r: 20 };
-const ROWS = 5, LOOP = 25; // ruangan per babak, ruangan per putaran kota
+// Urutan tempat dalam satu putaran kota. `rooms` = jumlah ruangan, dan ruangan terakhirnya dijaga bos.
+const PLACES = [
+  { scene: 'gang', name: 'Gang Sempit', rooms: 6, boss: 'motor' },
+  { scene: 'pasar', name: 'Pasar Malam', rooms: 6, boss: 'juragan' },
+  { scene: 'mal', name: 'Mal Kosong', rooms: 7, boss: 'ratu' },
+  { scene: 'atap', name: 'Atap Kota', rooms: 7, boss: 'ekskavator' },
+  { scene: 'kolong', name: 'Kolong Kota', rooms: 7, boss: 'buaya' },
+  { scene: 'pelabuhan', name: 'Pelabuhan Lama', rooms: 7, boss: 'kapten' },
+  { scene: 'stasiun', name: 'Stasiun Terakhir', rooms: 8, boss: 'kereta' },
+  { scene: 'pabrik', name: 'Kawasan Pabrik', rooms: 8, boss: 'inti' },
+];
+const BOSSES = PLACES.map(p => p.boss), LOOP = PLACES.reduce((n, p) => n + p.rooms, 0);
+// Letak sebuah ruangan: putaran ke-, tempat ke-, dan urutannya di tempat itu (mulai dari 1).
+function spot(floor) {
+  const n = Math.max(0, floor - 1); let act = 0, step = n % LOOP;
+  while (step >= PLACES[act].rooms) step -= PLACES[act++].rooms;
+  return { loop: Math.floor(n / LOOP), act, step: step + 1, rooms: PLACES[act].rooms };
+}
+// Tingkat kesulitan. Tumbuh lebih pelan daripada nomor ruangan karena satu putaran kota panjang.
+const PACE = .94, stage = run => 1 + Math.max(0, run.floor - 1) * PACE;
 
 const pick = list => list[Math.floor(Math.random() * list.length)];
 function sample(list, n) {
@@ -19,19 +38,19 @@ const CLASSES = {
     name: 'Jagoan Bola', text: 'Ekspresif dan lebay. Mulai tiap giliran dengan 3 block.',
     ball: 'Bola Sepak', ballText: 'Besar dan berat. Mendorong musuh; kalau membentur sesuatu, kena +50% damage.',
     skill: 'tendangan',
-    stats: { maxHP: 100, damage: 11, block: 3, push: 14, slam: .5 },
+    stats: { maxHP: 100, damage: 12, block: 3, push: 14, slam: .5 },
   },
   yono: {
     name: 'Legenda Tenis', text: 'Bijak, kadang ngelawak. 8% kritis, garis bidik lebih panjang.',
     ball: 'Bola Tenis', ballText: 'Rally: dua pantulan dinding beruntun membuat pukulan berikutnya jadi smash, pasti kritis.',
     skill: 'break',
-    stats: { maxHP: 90, damage: 8, crit: .08, sight: 4, rally: 2 },
+    stats: { maxHP: 98, damage: 8, crit: .08, sight: 4, rally: 2 },
   },
   tikno: {
     name: 'Bintang Basket', text: 'Angkuh, tapi memang jago. Setiap pukulan membakar.',
     ball: 'Bola Basket', ballText: 'On fire! Makin panas, makin besar bakarnya. Api musuh yang tumbang menjalar ke musuh terdekat.',
     skill: 'dunk',
-    stats: { maxHP: 95, damage: 12, burn: 6, ember: 1, spread: .5 },
+    stats: { maxHP: 105, damage: 13, burn: 6, ember: 1, spread: .5 },
   },
 };
 
@@ -54,9 +73,9 @@ const SKILLS = {
   } },
   dunk: { name: 'Slam Dunk', art: 'ring', text: 'Setiap bola menghantam dan menyemburkan api ke sekitarnya.', use(run, fight, k) {
     for (const b of fight.balls) for (const e of fight.enemies)
-      if (solid(e) && Math.hypot(e.x - b.x, e.y - b.y) < (has(run, 'ring') ? 150 : 90) + e.r) { hurt(run, fight, e, ballDamage(run, b) * 1.4 * k); e.burn += burnOf(run, fight, b); }
+      if (solid(e) && Math.hypot(e.x - b.x, e.y - b.y) < (has(run, 'ring') ? 150 : 90) + e.r) { hurt(run, fight, e, ballDamage(run, b) * 1.7 * k); e.burn += burnOf(run, fight, b); }
   } },
-  turbo: { name: 'Turbo', art: 'knalpot', text: 'Semua bola +3 panas dan +3 jatah pantulan.', use(run, fight, k) { for (const b of fight.balls) { b.heat += Math.round(3 * k); b.left += Math.round(3 * k); } } },
+  turbo: { name: 'Turbo', art: 'knalpot', text: 'Semua bola +3 panas dan +2 jatah pantulan.', use(run, fight, k) { for (const b of fight.balls) { b.heat += Math.round(3 * k); b.left += Math.round(2 * k); } } },
   setrum: { name: 'Setrum', art: 'baterai', text: 'Semua musuh tersengat 60% damage bola utama.', use(run, fight, k) { const dmg = ballDamage(run, fight.balls[0]) * .6 * k; for (const e of fight.enemies) if (solid(e)) hurt(run, fight, e, dmg); } },
   esmambo: { name: 'Es Mambo', art: 'es', text: 'Membekukan dua musuh terdekat dari bola utama.', use(run, fight, k) { for (const e of nearestFoes(fight, fight.balls[0]).filter(e => !e.frozen && !e.immune).slice(0, Math.round(1 + k))) { e.frozen = true; fight.events.push({ t: 'freeze', x: e.x, y: e.y }); } } },
   pagar: { name: 'Pagar Badan', art: 'jaket', text: 'Langsung mendapat 12 block.', use(run, fight, k) { fight.block += Math.round(12 * k); } },
@@ -68,25 +87,33 @@ const skillPrice = run => 35 + 25 * (run.skillLv - 1);
 const ENEMIES = {
   geng:       { name: 'Anak Geng', hp: 24, atk: 3, r: 22, from: 1, text: 'Datang bergerombol dan kadang bergeser ke celah terdekat.' },
   drone:      { name: 'Drone Liar', hp: 17, atk: 3, r: 18, from: 1, text: 'Terbang ke tempat lain setiap giliran.' },
-  bom:        { name: 'Bom Jalan', hp: 12, atk: 0, r: 19, from: 2, text: 'Pukul sampai meledak untuk melukai tetangganya. Kalau hitungannya habis, kamu yang kena.' },
-  tameng:     { name: 'Penjaga Tameng', hp: 30, atk: 4, r: 23, from: 3, text: 'Tamengnya menahan 70% pukulan dari bawah. Pantulkan bola ke atas atau sampingnya.' },
-  robot:      { name: 'Robot Baja', hp: 26, atk: 4, r: 23, from: 4, text: 'Hanya bola dengan panas 3 atau lebih yang benar-benar merusak bajanya.' },
-  teknisi:    { name: 'Teknisi', hp: 20, atk: 1, r: 20, from: 6, text: 'Memulihkan musuh lain setiap giliran. Dahulukan dia.' },
-  ninja:      { name: 'Ninja Neon', hp: 24, atk: 5, r: 21, from: 7, text: 'Menghilang dan tembus bola setiap giliran kedua, selama masih punya teman.' },
-  kardus:     { name: 'Robot Kardus', hp: 26, atk: 4, r: 23, from: 9, text: 'Saat tumbang, pecah menjadi dua robot mini.' },
-  pemadam:    { name: 'Pemadam', hp: 28, atk: 4, r: 22, from: 11, text: 'Setiap pukulan padanya mendinginkan bola sampai panas 0. Sisakan dia untuk terakhir.' },
-  magnet:     { name: 'Robot Magnet', hp: 38, atk: 3, r: 22, from: 13, text: 'Membelokkan bola yang lewat di dekatnya. Garis bidik sudah memperhitungkannya.' },
-  dj:         { name: 'DJ Jalanan', hp: 22, atk: 2, r: 21, from: 16, text: 'Setiap giliran menaikkan serangan semua temannya. Dahulukan dia.' },
-  sniper:     { name: 'Penembak Jitu', hp: 22, atk: 6, r: 20, from: 18, text: 'Satu giliran membidik, giliran berikutnya menembak sangat keras.' },
+  bom:        { name: 'Bom Jalan', hp: 12, atk: 0, r: 19, from: 3, text: 'Pukul sampai meledak untuk melukai tetangganya. Kalau hitungannya habis, kamu yang kena.' },
+  tameng:     { name: 'Penjaga Tameng', hp: 30, atk: 4, r: 23, from: 4, text: 'Tamengnya menahan 70% pukulan dari bawah. Pantulkan bola ke atas atau sampingnya.' },
+  robot:      { name: 'Robot Baja', hp: 26, atk: 4, r: 23, from: 7, text: 'Hanya bola dengan panas 3 atau lebih yang benar-benar merusak bajanya.' },
+  teknisi:    { name: 'Teknisi', hp: 20, atk: 1, r: 20, from: 9, text: 'Memulihkan musuh lain setiap giliran. Dahulukan dia.' },
+  ninja:      { name: 'Ninja Neon', hp: 24, atk: 5, r: 21, from: 11, text: 'Menghilang dan tembus bola setiap giliran kedua, selama masih punya teman.' },
+  kardus:     { name: 'Robot Kardus', hp: 26, atk: 4, r: 23, from: 20, text: 'Saat tumbang, pecah menjadi dua robot mini.' },
+  pemadam:    { name: 'Pemadam', hp: 28, atk: 4, r: 22, from: 22, text: 'Setiap pukulan padanya mendinginkan bola sampai panas 0. Sisakan dia untuk terakhir.' },
+  magnet:     { name: 'Robot Magnet', hp: 38, atk: 3, r: 22, from: 41, text: 'Membelokkan bola yang lewat di dekatnya. Garis bidik sudah memperhitungkannya.' },
+  dj:         { name: 'DJ Jalanan', hp: 22, atk: 2, r: 21, from: 43, text: 'Setiap giliran menaikkan serangan semua temannya. Dahulukan dia.' },
+  sniper:     { name: 'Penembak Jitu', hp: 22, atk: 6, r: 20, from: 49, text: 'Satu giliran membidik, giliran berikutnya menembak sangat keras.' },
+  manekin:    { name: 'Manekin', hp: 26, atk: 4, r: 21, from: 13, text: 'Pukulan pertama tiap giliran hampir tidak terasa. Pukulan kedua dan seterusnya penuh.' },
+  satpam:     { name: 'Satpam Mal', hp: 30, atk: 3, r: 22, from: 15, text: 'Musuh di dalam lingkarannya hanya menerima separuh damage. Dahulukan dia.' },
+  tikus:      { name: 'Tikus Got', hp: 14, atk: 3, r: 17, from: 27, text: 'Setiap giliran ketiga memanggil satu tikus lagi, sampai ada empat.' },
+  belut:      { name: 'Belut Listrik', hp: 27, atk: 4, r: 20, from: 29, text: 'Menyetrum bola: setiap pukulan padanya memakan 2 jatah pantulan tambahan.' },
+  kepiting:   { name: 'Kepiting Dermaga', hp: 31, atk: 5, r: 23, from: 34, text: 'Capitnya menahan 70% pukulan dari samping. Pukul dari atas atau bawah.' },
+  camar:      { name: 'Camar Maling', hp: 20, atk: 4, r: 19, from: 36, text: 'Mencuri satu barang di arena setiap akhir giliran, lalu pulih. Ambil barangnya duluan.' },
   celengan:   { name: 'Celengan', hp: 13, atk: 0, r: 20, from: Infinity, gold: 7, text: 'Tidak menyerang. Pecahkan sebanyak mungkin dalam tiga tembakan.' },
   mini:       { name: 'Robot Mini', hp: 9, atk: 2, r: 15, from: Infinity, text: 'Pecahan Robot Kardus, atau rakitan Inti Pabrik.' },
   motor:      { name: 'Ketua Geng Motor', hp: 110, atk: 6, r: 42, boss: true, text: 'Ngebut ke tempat lain setiap giliran dan memanggil anak geng setiap dua giliran.' },
-  juragan:    { name: 'Juragan Kota', hp: 150, atk: 8, r: 40, boss: true, text: 'Nyaris tidak tersentuh selama anak buahnya masih ada. Memalak 4 koin setiap giliran.' },
+  juragan:    { name: 'Juragan Kota', hp: 150, atk: 8, r: 40, boss: true, pal: 'drone', text: 'Nyaris tidak tersentuh selama anak buahnya masih ada. Memalak 4 koin setiap giliran.' },
+  ratu:       { name: 'Ratu Diskon', hp: 190, atk: 8, r: 40, boss: true, pal: 'manekin', text: 'Pukulan pertama tiap giliran didiskon 60%. Tiap pukulan berikutnya 30% lebih mempan, jadi pukul dia berkali-kali.' },
   ekskavator: { name: 'Mecha Keruk', hp: 215, atk: 8, r: 44, boss: true, text: 'Setiap giliran ketiga menghantam keras dan merobohkan satu dinding. Siapkan block.' },
-  kereta:     { name: 'Kereta Terakhir', hp: 235, atk: 8, r: 43, boss: true, text: 'Memindahkan jalur: semua dinding bertukar sisi setiap giliran. Ingat posisi cerminannya.' },
-  inti:       { name: 'Inti Pabrik', hp: 265, atk: 8, r: 42, boss: true, text: 'Saat menyala jingga hanya bola panas 4 ke atas yang mempan. Saat biru, hanya bola di bawah 4.' },
+  buaya:      { name: 'Buaya Kolong', hp: 220, atk: 8, r: 42, boss: true, pal: 'tikus', text: 'Setiap giliran kedua menyelam dan tidak bisa dipukul, lalu muncul dengan gigitan keras. Tanpa anak buah, ia tidak bisa menyelam.' },
+  kapten:     { name: 'Kapten Kontainer', hp: 230, atk: 7, r: 42, boss: true, pal: 'kepiting', text: 'Menjatuhkan satu peti tiap giliran, paling banyak tiga. Tiap peti menambah 25% serangannya. Pecahkan dengan dua pantulan.' },
+  kereta:     { name: 'Kereta Terakhir', hp: 200, atk: 9, r: 43, boss: true, pal: 'pemadam', text: 'Memindahkan jalur: semua dinding bertukar sisi setiap giliran. Ingat posisi cerminannya.' },
+  inti:       { name: 'Inti Pabrik', hp: 205, atk: 9, r: 42, boss: true, pal: 'mini', text: 'Saat menyala jingga hanya bola panas 4 ke atas yang mempan. Saat biru, hanya bola di bawah 4.' },
 };
-const BOSSES = ['motor', 'juragan', 'ekskavator', 'kereta', 'inti'];
 
 const heal = (run, n) => { const before = run.hp; run.hp = Math.min(run.maxHP, run.hp + Math.round(n)); return run.hp - before; };
 
@@ -101,25 +128,25 @@ const ITEMS = {
 const RARITY = [{ id: 'biasa', name: 'Biasa', price: 25 }, { id: 'langka', name: 'Langka', price: 45 }, { id: 'epik', name: 'Epik', price: 80 }, { id: 'legenda', name: 'Legenda', price: 140 }];
 const pct = n => Math.round(n * 100) + '%';
 const BOONS = [
-  { name: 'Sepatu Baru', tag: 'serang', art: 'sepatu', vals: [3, 5, 8, 13], text: n => `+${n} damage`, apply: (r, n) => r.damage += n },
-  { name: 'Bola Bekel', tag: 'bola', art: 'bekel', vals: [0, 1, 0, 2], text: n => `+${n} bola kecil (damage 50%)`, ok: r => r.multi < 5, apply: (r, n) => r.multi = Math.min(5, r.multi + n) },
-  { name: 'Nasi Padang', tag: 'pulih', art: 'nasipadang', vals: [15, 25, 40, 70], text: n => `+${n} HP maksimum, pulih ${n}`, apply: (r, n) => { r.maxHP += n; heal(r, n); } },
-  { name: 'Gorengan', tag: 'pulih', art: 'gorengan', vals: [2, 3, 5, 8], text: n => `Pulih ${n} HP per musuh tumbang`, apply: (r, n) => r.heal += n },
+  { name: 'Sepatu Baru', tag: 'serang', art: 'sepatu', vals: [2, 3, 5, 8], text: n => `+${n} damage`, apply: (r, n) => r.damage += n },
+  { name: 'Bola Bekel', tag: 'bola', art: 'bekel', vals: [0, 1, 0, 2], text: n => `+${n} bola kecil (damage 35%, separuh pantulan)`, ok: r => r.multi < 4, apply: (r, n) => r.multi = Math.min(4, r.multi + n) },
+  { name: 'Nasi Padang', tag: 'pulih', art: 'nasipadang', vals: [12, 18, 28, 45], text: n => `+${n} HP maksimum, pulih ${n}`, apply: (r, n) => { r.maxHP += n; heal(r, n); } },
+  { name: 'Gorengan', tag: 'pulih', art: 'gorengan', vals: [1, 2, 3, 5], text: n => `Pulih ${n} HP per musuh tumbang`, apply: (r, n) => r.heal += n },
   { name: 'Kopi Susu', tag: 'pulih', art: 'kopi', vals: [5, 8, 13, 22], text: n => `Pulih ${n} HP setiap selesai bertarung`, apply: (r, n) => r.meal += n },
-  { name: 'Isotonik', tag: 'pulih', art: 'isotonik', vals: [1, 0, 2, 4], text: n => `Pukulan dengan panas 4 ke atas memulihkan ${n} HP`, apply: (r, n) => r.sip += n },
+  { name: 'Isotonik', tag: 'pulih', art: 'isotonik', vals: [1, 0, 2, 3], text: n => `Pukulan bola utama dengan panas 4 ke atas memulihkan ${n} HP`, apply: (r, n) => r.sip += n },
   { name: 'Bantalan Siku', tag: 'tahan', art: 'bantalan', vals: [1, 0, 2, 3], text: n => `Setiap serangan musuh berkurang ${n}`, ok: r => r.armor < 5, apply: (r, n) => r.armor += n },
-  { name: 'Jaket Tebal', tag: 'tahan', art: 'jaket', vals: [2, 4, 6, 10], text: n => `+${n} block di awal tiap giliran`, apply: (r, n) => r.block += n },
+  { name: 'Jaket Tebal', tag: 'tahan', art: 'jaket', vals: [2, 3, 4, 7], text: n => `+${n} block di awal tiap giliran`, apply: (r, n) => r.block += n },
   { name: 'Kacamata Hitam', tag: 'serang', art: 'kacamata', vals: [.08, .13, .2, .32], text: n => `+${pct(n)} peluang kritis`, ok: r => r.crit < 1, apply: (r, n) => r.crit = Math.min(1, r.crit + n) },
   { name: 'Korek Gas', tag: 'serang', art: 'korek', vals: [2, 3, 5, 8], text: n => `Pukulan memberi +${n} bakar`, apply: (r, n) => r.burn += n },
   { name: 'Air Got', tag: 'serang', art: 'got', vals: [1, 2, 3, 5], text: n => `Pukulan memberi +${n} racun`, apply: (r, n) => r.poison += n },
   { name: 'Es Balok', tag: 'tahan', art: 'es', vals: [.07, .11, .16, .25], text: n => `+${pct(n)} peluang membekukan`, ok: r => r.freeze < .5, apply: (r, n) => r.freeze += n },
   { name: 'Aspal Panas', tag: 'serang', art: 'aspal', vals: [.03, .05, .08, .12], text: n => `Setiap panas memberi +${pct(n)} damage lagi`, ok: r => r.heatStep < .34, apply: (r, n) => r.heatStep += n },
-  { name: 'Pompa Angin', tag: 'bola', art: 'pompa', vals: [1, 2, 3, 5], text: n => `+${n} jatah pantulan`, ok: r => r.bounces < 16, apply: (r, n) => r.bounces += n },
+  { name: 'Pompa Angin', tag: 'bola', art: 'pompa', vals: [0, 1, 2, 3], text: n => `+${n} jatah pantulan`, ok: r => r.bounces < 14, apply: (r, n) => r.bounces += n },
   // Khusus satu pemain: memperkuat sifat bolanya.
-  { cls: 'sueb', name: 'Bola Berat', tag: 'serang', art: 'bolafutsal', vals: [.25, .4, .65, 1], text: n => `Dorongan lebih jauh, benturan +${pct(n)} damage`, apply: (r, n) => { r.push += Math.round(n * 16); r.slam += n; } },
-  { cls: 'sueb', name: 'Umpan Dinding', tag: 'tahan', art: 'gawangkecil', vals: [2, 3, 5, 8], text: n => `Setiap benturan memberi +${n} block`, apply: (r, n) => r.guard += n },
-  { cls: 'yono', name: 'Senar Baru', tag: 'serang', art: 'raket', vals: [.4, .6, 1, 1.6], text: n => `Smash memukul ${pct(n)} lebih keras`, apply: (r, n) => r.smash += n },
-  { cls: 'yono', name: 'Backspin', tag: 'bola', art: 'bolatenis', vals: [0, 1, 2, 0], text: n => `Smash mengembalikan ${n} jatah pantulan`, ok: r => !r.refund, apply: (r, n) => r.refund += n },
+  { cls: 'sueb', name: 'Bola Berat', tag: 'serang', art: 'bolafutsal', vals: [.2, .3, .5, .8], text: n => `Dorongan lebih jauh, benturan +${pct(n)} damage`, apply: (r, n) => { r.push += Math.round(n * 16); r.slam += n; } },
+  { cls: 'sueb', name: 'Umpan Dinding', tag: 'tahan', art: 'gawangkecil', vals: [1, 2, 3, 5], text: n => `Setiap benturan memberi +${n} block`, apply: (r, n) => r.guard += n },
+  { cls: 'yono', name: 'Senar Baru', tag: 'serang', art: 'raket', vals: [.2, .35, .55, .85], text: n => `Smash memukul ${pct(n)} lebih keras`, apply: (r, n) => r.smash += n },
+  { cls: 'yono', name: 'Backspin', tag: 'bola', art: 'bolatenis', vals: [0, 1, 2, 0], text: n => `Smash mengembalikan 1 jatah pantulan, ${n} kali per bola`, ok: r => !r.refund, apply: (r, n) => r.refund += n },
   { cls: 'tikno', name: 'Tangan Panas', tag: 'serang', art: 'bolabasket', vals: [1, 0, 2, 3], text: n => `Setiap panas bola menambah +${n} bakar lagi`, apply: (r, n) => r.ember += n },
   { cls: 'tikno', name: 'Fast Break', tag: 'serang', art: 'sepatuhi', vals: [.3, .5, .8, 1.3], text: n => `Api yang menjalar +${pct(n)}`, apply: (r, n) => r.spread += n },
 ];
@@ -165,7 +192,7 @@ const talentCost = (id, level) => TALENTS[id].cost * (level + 1);
 
 function newRun(cls, talents = {}) {
   const run = {
-    v: 5, cls, skill: CLASSES[cls].skill, skillLv: 1, met: [], flags: {}, floor: 0, room: null, doors: ['fight'], gold: 15, kills: 0, relics: [], xp: 0, level: 1, pending: 0, rerolls: 0,
+    v: 6, cls, skill: CLASSES[cls].skill, skillLv: 1, met: [], flags: {}, floor: 0, room: null, doors: ['fight'], gold: 15, kills: 0, relics: [], xp: 0, level: 1, pending: 0, rerolls: 0,
     damage: 10, multi: 1, heal: 0, meal: 0, sip: 0, armor: 0, crit: 0, burn: 0, poison: 0, freeze: 0, block: 0, bounces: 8, heatStep: .15, sight: 2, push: 0, slam: 0, guard: 0, rally: 0, smash: 0, refund: 0, ember: 0, spread: 0,
     ...CLASSES[cls].stats,
   };
@@ -175,22 +202,24 @@ function newRun(cls, talents = {}) {
 }
 const has = (run, relic) => run.relics.includes(relic);
 const score = run => run.floor * 100 + run.kills * 10 + run.gold;
-const boltsOf = run => Math.floor(run.floor * 1.5 + run.kills * .25 + Math.floor((run.floor - 1) / ROWS) * 5); // baut untuk markas
-const actOf = run => Math.floor(Math.max(0, run.floor - 1) / ROWS);
-const loopOf = run => Math.floor(Math.max(0, run.floor - 1) / LOOP);
+const boltsOf = run => Math.floor(run.floor * 1.5 + run.kills * .25 + bossesBeaten(run) * 5); // baut untuk markas
+const actOf = run => spot(run.floor).act, loopOf = run => spot(run.floor).loop;
+const bossesBeaten = run => loopOf(run) * PLACES.length + actOf(run);
+const placeDone = run => run.floor > 0 && spot(run.floor).step === spot(run.floor).rooms; // ruangan bos: pintu sesudahnya menuju tempat lain
 
 // Setiap putaran menambah satu aturan malam yang menumpuk.
 const NIGHT_RULES = [null, 'Jalanan lagi rame. Tiap ruangan musuhnya nambah satu.', 'Premannya mulai keluyuran. Ruangan biasa pun bisa ada yang jaga.', 'Lampu kota dihemat. Garis bidikmu jadi lebih pendek satu pantulan.', 'Semua musuh disuruh lembur. Pada galak, serangannya naik 20%.'];
 
-// Isi pintu berikutnya. Posisi dalam babak menentukan pilihannya; bos selalu di ruangan kelima. Selalu ada satu jalan bertarung.
+// Isi pintu berikutnya. Posisi di tempat itu menentukan pilihannya; bos selalu di ruangan terakhir, dan kos selalu tersedia sebelum bos. Selalu ada satu jalan bertarung.
+// Jasa, kejadian, atau preman di ruangan ini tidak ditawarkan lagi tepat sesudahnya.
 const SERVICES = ['cards', 'cards', 'coach', 'shop', 'treasure', 'loan', 'bonus', 'event', 'event', 'event'];
 function rollDoors(run) {
-  const step = run.floor % ROWS, most = Math.random() < .4 ? 3 : 2;
-  if (step === 0) run.doors = ['fight'];
-  else if (step === 4) run.doors = ['boss'];
+  const { step, rooms } = spot(run.floor), most = Math.random() < .4 ? 3 : 2;
+  if (!run.floor || step === rooms) run.doors = ['fight'];
+  else if (step === rooms - 1) run.doors = ['boss'];
   else {
-    const doors = [step === 1 ? 'fight' : pick(['fight', 'elite']), ...(step === 3 ? ['rest'] : [])];
-    for (const t of sample(SERVICES, SERVICES.length)) if (doors.length < most && !doors.includes(t)) doors.push(t);
+    const doors = [step === 1 ? 'fight' : pick(['fight', run.room === 'elite' ? 'fight' : 'elite']), ...(step === rooms - 2 ? ['rest'] : [])];
+    for (const t of sample(SERVICES, SERVICES.length)) if (t !== run.room && doors.length < most && !doors.includes(t)) doors.push(t);
     run.doors = sample(doors, doors.length);
   }
 }
@@ -257,7 +286,7 @@ const EVENTS = [
     { label: 'Bayar pas', hint: '15 koin, pulih 25% HP', ok: r => r.gold >= 15, take: r => { r.gold -= 15; return `Dingin, manis, mantap. Pulih ${heal(r, r.maxHP * .25)} HP.`; } } ] },
   { art: 'layangan', title: 'Layangan Nyangkut', text: '"Itu... layanganku nyangkut." Matanya udah berkaca-kaca, nunjuk kabel listrik.', options: [
     { label: 'Tenang, liatin nih', hint: '+1 jatah pantulan', take: r => { r.bounces++; return 'Tiang, tembok, tiang, kena! "WAAAH! Keren bangeeet!"'; } },
-    { label: 'Beliin yang baru', hint: '20 koin, +1 bola kecil', ok: r => r.gold >= 20 && r.multi < 5, take: r => { r.gold -= 20; r.multi++; return '"Ini, buat yang udah nolongin." Bola bekel kesayangannya dikasih ke kamu. Aduh.'; } } ] },
+    { label: 'Beliin yang baru', hint: '20 koin, +1 bola kecil', ok: r => r.gold >= 20 && r.multi < 4, take: r => { r.gold -= 20; r.multi++; return '"Ini, buat yang udah nolongin." Bola bekel kesayangannya dikasih ke kamu. Aduh.'; } } ] },
 ];
 // Kejadian yang belum pernah ditemui didahulukan; yang berantai hanya muncul kalau syaratnya terpenuhi.
 function pickEvent(run) {
@@ -317,33 +346,50 @@ const ROOMS = [
   { from: 2, map: ['........', '.e...e..', '---....e', '........', 'e....---', '...e....', '---...e.', '........', '.e..e..e', '........'] },
   { from: 2, map: ['........', '...e..e.', '.e./\\...', '../..\\.e', '.e\\../..', '...\\/.e.', 'e.......', '....e..e', '.e......', '........'] },
   { from: 3, map: ['........', 'e..e...e', '.....e..', '........', 'e..+...e', '........', '.....e..', '.e./\\.e.', '........', '........'] },
-  { from: 4, map: ['........', '.e....e.', '...|....', 'e..|..e.', '.------.', '...|....', 'e..|..e.', '........', '.e...e..', '........'] },
-  { from: 6, map: ['........', '.o.e..e.', '........', 'e..--..e', '........', '.e.--.e.', '........', 'e..e....', '......o.', '........'] },
-  { from: 8, map: ['........', 'e..e...e', '........', '.+.e..+.', '........', '...e....', 'e......e', '..\\../..', '.e....e.', '........'] },
-  { from: 9, map: ['........', '.e.|.e..', 'e..|...e', '...|.o..', '----..e.', '........', '.e...e..', '......--', '.o.e....', '........'] },
-  { from: 11, map: ['........', '.e..e..e', '........', '==....==', '........', 'e..--..e', '........', '.e.==.e.', '....e...', '........'] },
-  { from: 12, map: ['........', 'e..:...e', '...:.e..', 'e..:....', '........', '.-....-.', '..e..e..', '........', 'e..==..e', '........'] },
-  { from: 16, map: ['........', '.o.e..e.', '........', 'e..+..:.', '........', 'e...e.:.', '........', '.e..e..e', '......o.', '........'] },
-  { from: 18, map: ['........', 'e..e..e.', '........', '.\\.==./.', 'e......e', '..:..:..', '..:..:..', 'e..e...e', '.--..--.', '........'] },
+  { from: 5, map: ['........', '.e....e.', '...|....', 'e..|..e.', '.------.', '...|....', 'e..|..e.', '........', '.e...e..', '........'] },
+  { from: 8, map: ['........', '.o.e..e.', '........', 'e..--..e', '........', '.e.--.e.', '........', 'e..e....', '......o.', '........'] },
+  { from: 12, map: ['........', 'e..e...e', '........', '.+.e..+.', '........', '...e....', 'e......e', '..\\../..', '.e....e.', '........'] },
+  { from: 14, map: ['........', '.e.|.e..', 'e..|...e', '...|.o..', '----..e.', '........', '.e...e..', '......--', '.o.e....', '........'] },
+  { from: 18, map: ['........', '.e..e..e', '........', '==....==', '........', 'e..--..e', '........', '.e.==.e.', '....e...', '........'] },
+  { from: 20, map: ['........', 'e..:...e', '...:.e..', 'e..:....', '........', '.-....-.', '..e..e..', '........', 'e..==..e', '........'] },
+  { from: 30, map: ['........', '.o.e..e.', '........', 'e..+..:.', '........', 'e...e.:.', '........', '.e..e..e', '......o.', '........'] },
+  { from: 36, map: ['........', 'e..e..e.', '........', '.\\.==./.', 'e......e', '..:..:..', '..:..:..', 'e..e...e', '.--..--.', '........'] },
   { from: 1, map: ['........', '.e..e..e', '........', '.\\..../.', 'e...e..e', '........', './....\\.', '...e....', 'e.....e.', '........'] },
   { from: 2, map: ['........', 'e..e..e.', '........', '..----..', 'e......e', '.|....|.', '.|.e..|.', '........', 'e..e...e', '........'] },
   { from: 3, map: ['........', '.e...e..', '..\\.....', 'e..\\...e', '....\\...', '.e...\\..', '.......e', '........', 'e..e..e.', '........'] },
-  { from: 4, map: ['........', 'e.|e.|.e', '..|..|..', '........', 'e......e', '../--\\..', '........', '.e....e.', '...e....', '........'] },
-  { from: 5, map: ['........', '..e..e..', '/......\\', 'e..\\/..e', '........', '........', 'e../\\..e', '\\....../', '..e..e..', '........'] },
-  { from: 7, map: ['........', '...e...e', '........', '.+....+.', '........', 'e..--..e', '........', '.e....e.', '...e....', '........'] },
-  { from: 10, map: ['........', 'o..e...e', '........', '.e.|..e.', '...|....', 'e..|...e', '........', '.e..--..', '.......o', '........'] },
-  { from: 13, map: ['........', '.e..e..e', '........', 'e.====..', '........', '..====.e', '........', 'e..e....', '.--..--.', '........'] },
-  { from: 15, map: ['........', 'e..e...e', '........', '........', 'e..+...e', '........', '........', '==....==', '..e..e..', '........'] },
-  { from: 17, map: ['........', '.e.:..e.', '...:....', 'e..:...e', '.--..--.', '....:...', 'e...:..e', '....:...', '.e....e.', '........'] },
+  { from: 5, map: ['........', 'e.|e.|.e', '..|..|..', '........', 'e......e', '../--\\..', '........', '.e....e.', '...e....', '........'] },
+  { from: 7, map: ['........', '..e..e..', '/......\\', 'e..\\/..e', '........', '........', 'e../\\..e', '\\....../', '..e..e..', '........'] },
+  { from: 10, map: ['........', '...e...e', '........', '.+....+.', '........', 'e..--..e', '........', '.e....e.', '...e....', '........'] },
+  { from: 16, map: ['........', 'o..e...e', '........', '.e.|..e.', '...|....', 'e..|...e', '........', '.e..--..', '.......o', '........'] },
+  { from: 23, map: ['........', '.e..e..e', '........', 'e.====..', '........', '..====.e', '........', 'e..e....', '.--..--.', '........'] },
+  { from: 27, map: ['........', 'e..e...e', '........', '........', 'e..+...e', '........', '........', '==....==', '..e..e..', '........'] },
+  { from: 33, map: ['........', '.e.:..e.', '...:....', 'e..:...e', '.--..--.', '....:...', 'e...:..e', '....:...', '.e....e.', '........'] },
+  { from: 1, map: ['........', 'e..e..e.', '........', '.--..--.', '........', 'e..e...e', '........', '..-..-..', '.e....e.', '........'] },
+  { from: 4, map: ['........', '.e....e.', '........', '../..\\..', 'e......e', '........', '..\\../..', '.e....e.', '...e....', '........'] },
+  { from: 6, map: ['........', 'e..e...e', '........', '.---....', '......e.', 'e...---.', '........', '.---...e', '.....e..', '........'] },
+  { from: 9, map: ['........', '..e..e..', 'e......e', '..|..|..', '........', '.e.--.e.', '........', '..|..|..', 'e......e', '........'] },
+  { from: 13, map: ['........', '.e..e..e', '........', '.==..==.', '........', 'e..--..e', '........', '.-.e..-.', '........', '........'] },
+  { from: 15, map: ['........', 'e..e..e.', '........', '..+.....', '......e.', 'e....+..', '........', '.e.....e', '...--...', '........'] },
+  { from: 21, map: ['........', '.e.|..e.', '...|....', 'e......e', '---..---', '........', '.e....e.', '....|...', '.e..|..e', '........'] },
+  { from: 25, map: ['........', 'o..e..e.', '........', 'e.\\../.e', '........', '...--...', '........', 'e./..\\.e', '.......o', '........'] },
+  { from: 28, map: ['........', '.e....e.', '...::...', '...::...', 'e......e', '........', '.--..--.', '........', 'e..ee..e', '........'] },
+  { from: 34, map: ['........', 'e..e...e', '........', '.-.+..-.', '........', 'e......e', '........', '.-..+.-.', '.......e', '.e......'] },
+  { from: 38, map: ['........', '.e.o..e.', '........', '.==..==.', 'e......e', '........', '.==..==.', '........', '.e.o..e.', '........'] },
+  { from: 42, map: ['........', 'e..e..e.', '........', '/..--..\\', '........', '.e.+..e.', '........', '\\..--../', '........', 'e..e...e'] },
 ];
 // Tiga baris teratas milik boss. Tempat musuh di `kereta` harus simetris karena dindingnya bercermin.
 const BOSS_ROOMS = {
   motor: ['........', '........', '........', 'e......e', '.e....e.', '..\\../..', 'e......e', '...e....', '.--..--.', '........'],
   juragan: ['........', '........', '........', 'e..--..e', '........', '.|.e..|.', '.|....|.', '...e....', 'e......e', '........'],
+  ratu: ['........', '........', '........', 'e......e', '..-..-..', '........', 'e..--..e', '........', '.e....e.', '........'],
+  buaya: ['........', '........', '........', 'e..e...e', '........', '.-....-.', '...ee...', '........', '.\\.e../.', '........'],
+  kapten: ['........', '........', '........', 'e......e', '........', 'e..e...e', '..-..-..', '........', 'e..ee..e', '........'],
   ekskavator: ['........', '........', '........', '........', 'e..+...e', '........', '.e....e.', '........', '..\\../..', '........'],
   kereta: ['........', '........', '........', 'e......e', '..-.....', '..../...', 'e......e', '.---....', 'e....\\.e', '........'],
   inti: ['........', '........', '........', 'e..==..e', '........', '.:.+..:.', '.:....:.', 'e......e', '..e..e..', '........'],
 };
+// Tempat jatuh peti Kapten Kontainer: baris yang sengaja dikosongkan di petanya, simetris untuk versi cermin.
+const CRATES = [[100, 237], [200, 237], [300, 237], [75, 387], [200, 387], [325, 387]];
 const SPECIAL = ['barier', 'neon', 'papan', 'koin', 'barier', 'papan', 'papan'];
 const SHAPES = { '-': [-25, 0, 25, 0], '|': [0, -25, 0, 25], '=': [-25, 0, 25, 0], ':': [0, -25, 0, 25], '/': [-25, 25, 25, -25], '\\': [-25, -25, 25, 25] };
 const flip = row => [...row].reverse().map(c => c === '/' ? '\\' : c === '\\' ? '/' : c).join('');
@@ -371,14 +417,14 @@ function freeSlots(fight, r) {
   return fight.slots.filter(s => !fight.items.some(it => Math.hypot(it.x - s.x, it.y - s.y) < 40) && alive(fight).every(e => Math.hypot(e.tx - s.x, e.ty - s.y) > e.r + r + 2));
 }
 const alive = fight => fight.enemies.filter(e => e.hp > 0);
-// Kekuatan pemain bertumpuk secara perkalian, jadi sesudah ruangan ke-14 musuh ikut tumbuh eksponensial.
-const deep = run => Math.max(0, run.floor - 14);
+// Kekuatan pemain bertumpuk secara perkalian, jadi sesudah tingkat ke-14 musuh ikut tumbuh eksponensial.
+const deep = run => Math.max(0, stage(run) - 14);
 function spawn(run, fight, kind, at, elite) {
-  const d = ENEMIES[kind], hp = Math.round(d.hp * (1 + .15 * (run.floor - 1)) * 1.06 ** deep(run) * (elite ? 2.4 : 1));
+  const d = ENEMIES[kind], hp = Math.round(d.hp * (1 + .15 * (stage(run) - 1)) * 1.06 ** deep(run) * (elite ? 2.4 : 1));
   fight.enemies.push({
     kind, x: at.x, y: at.y, tx: at.x, ty: at.y, r: d.r + (elite ? 4 : 0), boss: !!d.boss, elite: !!elite,
-    hp, maxHP: hp, atk: d.atk && Math.round((d.atk - .5 + run.floor * .36) * (loopOf(run) > 3 ? 1.2 : 1) * 1.028 ** deep(run) * (elite ? 1.8 : 1)),
-    burn: 0, poison: 0, frozen: false, immune: false, ethereal: false, fuse: kind === 'bom' ? 3 : 0, locked: false, hurtAt: -99, bornAt: fight.tick,
+    hp, maxHP: hp, atk: d.atk && Math.round((d.atk - .5 + stage(run) * .36) * (loopOf(run) > 3 ? 1.2 : 1) * 1.028 ** deep(run) * (elite ? 1.8 : 1)),
+    burn: 0, poison: 0, frozen: false, immune: false, ethereal: false, fuse: kind === 'bom' ? 3 : 0, locked: false, struck: 0, hurtAt: -99, bornAt: fight.tick,
   });
 }
 function summon(run, fight, kind) {
@@ -405,9 +451,9 @@ function twistReward(run, fight) {
   if (fight.twist === 'gelap') pay(12);
   if (fight.twist === 'waktu' && fight.turn <= 4) { pay(20); gainXP(run, 3); }
 }
-const LONERS = ['bom', 'teknisi', 'dj', 'magnet', 'pemadam', 'sniper']; // paling banyak satu per ruangan
+const LONERS = ['bom', 'teknisi', 'dj', 'magnet', 'pemadam', 'sniper', 'satpam', 'belut', 'camar']; // paling banyak satu per ruangan
 function newFight(run, type) {
-  const boss = BOSSES[actOf(run) % BOSSES.length];
+  const boss = BOSSES[actOf(run)];
   const map = type === 'boss' ? BOSS_ROOMS[boss] : type === 'bonus' ? BONUS_ROOM : pick(ROOMS.filter(r => r.from <= run.floor)).map;
   const fight = {
     type, phase: 'aim', tick: 0, turn: 1, timer: 0, ...buildRoom(Math.random() < .5 ? map : map.map(flip)),
@@ -417,13 +463,13 @@ function newFight(run, type) {
   if (type === 'bonus') for (const slot of fight.slots) spawn(run, fight, 'celengan', slot);
   else if (type === 'boss') {
     spawn(run, fight, boss, { x: 200, y: 104 });
-    for (let i = 0; i < 2; i++) summon(run, fight, { juragan: 'drone', kereta: 'pemadam', inti: 'mini' }[boss] || 'geng');
+    for (let i = 0; i < 2; i++) summon(run, fight, ENEMIES[boss].pal || 'geng');
   } else {
     const pool = Object.keys(ENEMIES).filter(k => ENEMIES[k].from <= run.floor);
-    const loop = loopOf(run), count = Math.min(7, 3 + Math.ceil(run.floor * .3)) - (type === 'elite' ? 1 : 0) + (loop > 0 ? 1 : 0), guarded = type === 'elite' || loop > 1 && Math.random() < .3;
+    const loop = loopOf(run), count = Math.min(7, 3 + Math.ceil(stage(run) * .3)) - (type === 'elite' ? 1 : 0) + (loop > 0 ? 1 : 0), guarded = type === 'elite' || loop > 1 && Math.random() < .3;
     for (const [i, slot] of sample(fight.slots, count).entries()) {
       const elite = guarded && i === 0;
-      const recent = pool.filter(k => ENEMIES[k].from > run.floor - 10), from = recent.length && Math.random() < .6 ? recent : pool; // musuh babak ini lebih sering muncul
+      const recent = pool.filter(k => ENEMIES[k].from > run.floor - 12), from = recent.length && Math.random() < .65 ? recent : pool; // musuh tempat ini lebih sering muncul
       let kind = pick(elite ? pool.filter(k => !LONERS.includes(k)) : from);
       if (LONERS.includes(kind) && fight.enemies.some(e => e.kind === kind)) kind = 'geng';
       spawn(run, fight, kind, slot, elite);
@@ -483,8 +529,8 @@ function makeBalls(run, angle, fight) {
   return Array.from({ length: run.multi }, (_, i) => {
     const a = angle + Math.ceil(i / 2) * (i % 2 ? .09 : -.09);
     return {
-      ...ORIGIN, r: i ? 6 : size, power: i ? .5 : heavy ? 1.3 : 1, vx: Math.cos(a) * SPEED, vy: Math.sin(a) * SPEED,
-      heat: has(run, 'knalpot') ? 3 : 0, left: run.bounces + (fight && fight.twist === 'hujan' ? 4 : 0), charged: false, out: false, caught: false, drilled: !has(run, 'bor'),
+      ...ORIGIN, r: i ? 6 : size, power: i ? .35 : heavy ? 1.3 : 1, vx: Math.cos(a) * SPEED, vy: Math.sin(a) * SPEED,
+      heat: has(run, 'knalpot') ? 3 : 0, left: (i ? Math.ceil(run.bounces / 2) : run.bounces) + (fight && fight.twist === 'hujan' ? 4 : 0), refund: run.refund, charged: false, out: false, caught: false, drilled: !has(run, 'bor'),
       inside: -1, gate: -1, knocks: 0, rail: 0, primed: false, n: i, dead: false,
     };
   });
@@ -583,6 +629,10 @@ function startTurn(run, fight) {
   for (let most = fight.twist === 'tumpah' ? 3 : fight.limit ? 0 : 1, free; fight.items.length < most && (free = freeSlots(fight, 14)).length;) fight.items.push({ type: pick(Object.keys(ITEMS)), ...pick(free), r: 14 });
   const anchored = alive(fight).some(e => e.kind !== 'ninja');
   for (const e of fight.enemies) if (e.kind === 'ninja') e.ethereal = anchored && fight.turn % 2 === 0;
+  for (const e of fight.enemies) {
+    e.struck = 0;
+    if (e.kind === 'buaya') { const under = e.ethereal; e.ethereal = fight.turn % 2 === 0 && minions(fight) > 0; e.locked = under && !e.ethereal; if (e.ethereal) fight.events.push({ t: 'dive', x: e.x, y: e.y }); }
+  }
 }
 
 // `pace` = substep per tick. Hanya mengubah cepat lambatnya bola, lintasannya tetap sama.
@@ -627,7 +677,7 @@ function hurt(run, fight, e, amount, how = 'hit') {
   }
   if (e.kind === 'bom') {
     fight.events.push({ t: 'boom', x: e.x, y: e.y });
-    for (const o of fight.enemies) if (o.hp > 0 && Math.hypot(o.x - e.x, o.y - e.y) < 105 + o.r) hurt(run, fight, o, 14 + run.floor * 3, 'boom');
+    for (const o of fight.enemies) if (o.hp > 0 && Math.hypot(o.x - e.x, o.y - e.y) < 105 + o.r) hurt(run, fight, o, 14 + stage(run) * 3, 'boom');
   }
 }
 function earn(run, fight, n) {
@@ -661,13 +711,26 @@ function shove(run, fight, b, e, dmg) {
 
 const HOT = 3, TRICK = 5, CORE = 4;
 const coreHot = fight => fight.turn % 2 === 1;
+const GUARD = 105; // jangkauan perlindungan Satpam Mal
+const guardedBy = (fight, e) => e.boss ? undefined : fight.enemies.find(o => o.kind === 'satpam' && o !== e && o.hp > 0 && !o.frozen && Math.hypot(o.x - e.x, o.y - e.y) < GUARD);
+const bargain = e => Math.min(1.6, .4 + .3 * e.struck); // seberapa mempan pukulan berikutnya pada Ratu Diskon
+const crates = fight => fight.walls.filter(w => w.crate && standing(w)).length;
+function dropCrate(fight) {
+  const open = CRATES.filter(([x, y]) => !fight.walls.some(w => w.crate && standing(w) && w.cx === x && w.cy === y) && alive(fight).every(e => Math.hypot(nearest({ x1: x - 25, y1: y, x2: x + 25, y2: y }, { x: e.tx, y: e.ty }).x - e.tx, y - e.ty) > e.r + WALL + 1));
+  if (!open.length) return;
+  const [x, y] = pick(open); fight.walls.push({ type: 'papan', crate: true, on: true, cx: x, cy: y, x1: x - 25, y1: y, x2: x + 25, y2: y, lit: false, hp: 2 });
+  fight.events.push({ t: 'crate', x, y });
+}
 function strike(run, fight, b, e) {
   const crit = b.charged || Math.random() < run.crit;
   b.charged = false;
-  if (run.sip && b.heat >= 4 && heal(run, run.sip)) fight.events.push({ t: 'heal', x: ORIGIN.x, y: ORIGIN.y - 24, n: run.sip });
+  if (run.sip && !b.n && b.heat >= 4 && heal(run, run.sip)) fight.events.push({ t: 'heal', x: ORIGIN.x, y: ORIGIN.y - 24, n: run.sip });
   let dmg = ballDamage(run, b) * (crit ? (has(run, 'kaca') ? 3 : 2) + (b.primed ? run.smash : 0) : 1), how = crit ? 'crit' : 'hit';
-  if (e.kind === 'tameng' && b.y > e.y + e.r * .35 || e.kind === 'robot' && b.heat < HOT || warded(fight, e) || e.kind === 'inti' && coreHot(fight) !== b.heat >= CORE) { dmg *= .3; how = 'block'; }
-  if (b.primed) b.left += run.refund;
+  if (e.kind === 'tameng' && b.y > e.y + e.r * .35 || e.kind === 'robot' && b.heat < HOT || e.kind === 'kepiting' && Math.abs(b.x - e.x) > Math.abs(b.y - e.y) || e.kind === 'manekin' && !e.struck || warded(fight, e) || e.kind === 'inti' && coreHot(fight) !== b.heat >= CORE) { dmg *= .3; how = 'block'; }
+  if (e.kind === 'ratu') { dmg *= bargain(e); if (!e.struck) how = 'block'; }
+  if (guardedBy(fight, e)) { dmg *= .5; how = 'block'; }
+  e.struck++;
+  if (b.primed && b.refund > 0) { b.refund--; b.left++; }
   b.rail = 0; b.primed = false;
   hurt(run, fight, e, dmg, how);
   if (run.push && e.hp > 0) shove(run, fight, b, e, dmg);
@@ -676,6 +739,7 @@ function strike(run, fight, b, e) {
     return;
   }
   e.burn += burnOf(run, fight, b); e.poison += run.poison;
+  if (e.kind === 'belut') { b.left = Math.max(0, b.left - 2); fight.events.push({ t: 'zap', x: b.x, y: b.y }); }
   if (e.kind === 'pemadam' && b.heat) { b.heat = 0; fight.events.push({ t: 'douse', x: b.x, y: b.y }); }
   if (!e.immune && !e.frozen && Math.random() < run.freeze * (e.boss ? .4 : 1)) { e.frozen = true; fight.events.push({ t: 'freeze', x: e.x, y: e.y }); }
 }
@@ -715,8 +779,8 @@ function endVolley(run, fight) {
 const slams = (fight, e) => e.kind === 'ekskavator' && fight.turn % 3 === 0;
 // Damage yang akan diberikan musuh ini di akhir giliran berjalan.
 function intent(run, fight, e) {
-  if (e.hp <= 0 || e.frozen) return 0;
-  const raw = e.kind === 'bom' ? e.fuse === 1 ? 9 + run.floor : 0 : e.kind === 'sniper' ? e.locked ? Math.round(e.atk * 2.2) : 0 : slams(fight, e) ? Math.round(e.atk * 2.5) : e.atk;
+  if (e.hp <= 0 || e.frozen || e.kind === 'buaya' && e.ethereal) return 0;
+  const raw = e.kind === 'bom' ? e.fuse === 1 ? Math.round(9 + stage(run)) : 0 : e.kind === 'buaya' && e.locked ? Math.round(e.atk * 1.7) : e.kind === 'kapten' ? Math.round(e.atk * (1 + .25 * crates(fight))) : e.kind === 'sniper' ? e.locked ? Math.round(e.atk * 2.2) : 0 : slams(fight, e) ? Math.round(e.atk * 2.5) : e.atk;
   const left = Math.max(1, raw - run.armor);
   return raw && (has(run, 'helm') && left > 10 ? 10 + Math.ceil((left - 10) / 2) : left);
 }
@@ -751,7 +815,7 @@ function enemyTurn(run, fight) {
   const dmg = intent(run, fight, e);
   if (e.kind === 'bom') { if (--e.fuse) { fight.timer = 6; return; } e.hp = 0; fight.events.push({ t: 'boom', x: e.x, y: e.y }); }
   if (e.kind === 'teknisi') for (const o of alive(fight)) if (o !== e && o.hp < o.maxHP) {
-    const n = Math.min(o.maxHP - o.hp, 5 + run.floor); o.hp += n; fight.events.push({ t: 'heal', x: o.x, y: o.y, n });
+    const n = Math.min(o.maxHP - o.hp, Math.round(5 + stage(run))); o.hp += n; fight.events.push({ t: 'heal', x: o.x, y: o.y, n });
   }
   if (e.kind === 'motor' && fight.turn % 2 === 0 && minions(fight) < 4) summon(run, fight, 'geng');
   if (e.kind === 'juragan' && fight.turn % 3 === 0 && minions(fight) < 2) { summon(run, fight, 'drone'); summon(run, fight, 'geng'); }
@@ -763,6 +827,11 @@ function enemyTurn(run, fight) {
   if (e.kind === 'juragan' && run.gold) { const n = Math.min(4, run.gold); run.gold -= n; fight.events.push({ t: 'steal', x: e.x, y: e.y, n }); }
   if (e.kind === 'kereta') { mirrorWalls(fight); unstick(fight); fight.events.push({ t: 'shift' }); if (fight.turn % 3 === 0 && minions(fight) < 3) summon(run, fight, pick(['pemadam', 'kardus'])); }
   if (e.kind === 'inti' && fight.turn % 2 === 0 && minions(fight) < 3) summon(run, fight, 'mini');
+  if (e.kind === 'ratu' && fight.turn % 3 === 0 && minions(fight) < 2) summon(run, fight, 'manekin');
+  if (e.kind === 'buaya') { if (e.ethereal) e.tx = pick([110, 200, 290].filter(x => x !== e.tx)); if (fight.turn % 3 === 0 && minions(fight) < 2) { summon(run, fight, 'tikus'); summon(run, fight, 'tikus'); } }
+  if (e.kind === 'kapten') { if (crates(fight) < 3) dropCrate(fight); if (fight.turn % 3 === 0 && minions(fight) < 2) summon(run, fight, pick(['kepiting', 'camar'])); }
+  if (e.kind === 'tikus' && fight.turn % 3 === 0 && alive(fight).filter(o => o.kind === 'tikus').length < 4) summon(run, fight, 'tikus');
+  if (e.kind === 'camar' && fight.items.length) { const it = fight.items.shift(), n = Math.min(e.maxHP - e.hp, Math.round(6 + stage(run))); e.hp += n; fight.events.push({ t: 'snatch', x: it.x, y: it.y, x2: e.x, y2: e.y, n }); }
   if (e.kind === 'dj') for (const o of alive(fight)) if (o !== e && o.atk) { o.atk++; fight.events.push({ t: 'buff', x: o.x, y: o.y }); }
   if (e.kind === 'sniper') e.locked = !e.locked;
   if (e.kind === 'drone') { const s = freeSlots(fight, e.r); if (s.length) { const to = pick(s); e.tx = to.x; e.ty = to.y; } }
@@ -789,7 +858,7 @@ function tick(run, fight) {
 }
 
 if (typeof module !== 'undefined') module.exports = {
-  W, H, LOOP, CLASSES, ENEMIES, BOSSES, ITEMS, BOONS, RELICS, TALENTS, EVENTS, NIGHT_RULES, SKILLS, RARITY, TWISTS, BONUS_ROOM, rollCard, cardStock, pickEvent, twistReward, skillPrice, ROOMS, BOSS_ROOMS, BAG, talentCost, buildRoom, newRun, rollDoors, enterRoom, openDoors,
+  W, H, LOOP, PLACES, spot, placeDone, intent, strike, CLASSES, ENEMIES, BOSSES, ITEMS, BOONS, RELICS, TALENTS, EVENTS, NIGHT_RULES, SKILLS, RARITY, TWISTS, BONUS_ROOM, rollCard, cardStock, pickEvent, twistReward, skillPrice, ROOMS, BOSS_ROOMS, BAG, talentCost, buildRoom, newRun, rollDoors, enterRoom, openDoors,
   calmRoom, isFight, gainXP, loopOf, loanPrice, takeLoan, recover, boonChoices, relicChoices, gainRelic, newFight, spawn, shoot, useSkill, tick, collide, nearest, preview, incoming, alive,
   heal, score, boltsOf, hurt, endVolley, mirrorWalls, standing, hitPlayer,
 };

@@ -35,6 +35,9 @@ Hangat, jenaka, dan sedikit aneh. Kotanya kacau, tetapi warganya tetap berjualan
 | Coach Deni | Penuh semangat, banyak tanda seru |
 | Om Bram | Manis dan licin, menyebut diri "Om" |
 | Ketua Geng Motor | Sok jago, gue dan elu |
+| Ratu Diskon | Pramuniaga yang kelewat ramah, memanggil "Kakak" |
+| Buaya Kolong | Ngantuk, santai, gampang terganggu |
+| Kapten Kontainer | Pelaut lantang, semua hal disamakan dengan laut |
 | Mecha Keruk | Huruf besar semua, kaku, kadang keceplosan |
 | Kereta Terakhir | Pengumuman resmi yang bocor jadi curhat |
 | Inti | Sopan dan polos, makin lama makin manusiawi |
@@ -43,13 +46,16 @@ Hangat, jenaka, dan sedikit aneh. Kotanya kacau, tetapi warganya tetap berjualan
 | Tikno | Pendek dan meremehkan, memuji diri sendiri |
 
 ## Dunia
-Kota dibagi lima babak. Setiap babak berisi lima ruangan, dan ruangan kelima dijaga bos.
+Kota dibagi delapan tempat berisi 6 sampai 8 ruangan. Ruangan terakhir dijaga bos. Urutan dan jumlahnya ada di `PLACES` (`src/sim.js`).
 
-| Babak | Keadaan | Bos | Yang dijaganya |
+| Tempat | Keadaan | Bos | Yang dijaganya |
 |---|---|---|---|
 | Gang Sempit | Geng menutup jalan dan memungut uang lewat | Ketua Geng Motor | Jalan masuk |
 | Pasar Malam | Semua lapak dimiliki satu orang | Juragan Kota | Uang |
+| Mal Kosong | Flash sale berakhir pukul 23.59, jadi tidak pernah berakhir | Ratu Diskon | Keinginan |
 | Atap Kota | Lapangan futsal dijadikan menara sinyal | Mecha Keruk | Sinyal |
+| Kolong Kota | Semua barang hilang di kota menumpuk di saluran air | Buaya Kolong | Barang yang dilupakan |
+| Pelabuhan Lama | Bulan diam, jadi air pasang tidak pernah datang | Kapten Kontainer | Jalan keluar kota |
 | Stasiun Terakhir | Kereta berputar, tujuannya selalu kemarin | Kereta Terakhir | Waktu |
 | Kawasan Pabrik | Tempat Inti menghitung semuanya | Inti | Malam itu sendiri |
 
@@ -63,7 +69,7 @@ Kota dibagi lima babak. Setiap babak berisi lima ruangan, dan ruangan kelima dij
 Tikno pelan-pelan melunak di bab-bab akhir. Keangkuhannya tidak pernah dipakai untuk merendahkan warga yang sedang susah.
 
 ## Warga
-- **Naya**, penyiar Radio Kota. Narator, dan satu-satunya yang diajak bicara oleh Inti. Muncul di awal setiap babak.
+- **Naya**, penyiar Radio Kota. Narator, dan satu-satunya yang diajak bicara oleh Inti. Muncul di awal setiap tempat.
 - **Bu Tari**, pemilik warung. Warungnya muncul di jalan, meja belakangnya menjadi markas.
 - **Ujang**, kurir. Paketnya selalu salah alamat. Ia juga yang mengangkut pemain pulang saat tumbang.
 - **Bu Broto**, ibu kos. Meminjamkan kamar untuk tidur atau berlatih.
@@ -74,7 +80,7 @@ Tikno pelan-pelan melunak di bab-bab akhir. Keangkuhannya tidak pernah dipakai u
 Setiap warga menyapa dan menjelaskan jasanya pada pertemuan pertama, lalu pemain memilih memakai jasanya atau lewat saja. Mereka berdiri di sisi jalan, tidak di depan pintu.
 
 ## Cerita utama: lima bab
-Satu bab terbuka setiap kali Inti dikalahkan, yaitu di ruangan ke-25, 50, 75, dan seterusnya. Jumlahnya dihitung dari semua run, jadi pemain yang selalu berhenti di ruangan ke-25 tetap sampai ke akhir cerita.
+Satu bab terbuka setiap kali Inti dikalahkan, yaitu di ruangan ke-56, 112, dan seterusnya. Jumlahnya dihitung dari semua run, jadi pemain yang selalu berhenti di ruangan ke-56 tetap sampai ke akhir cerita.
 
 1. **Cadangan.** Inti kalah, lalu memulihkan kota ke 23.59. Pemain sadar malamnya terulang, dan bahwa ia masih ingat.
 2. **Perintah Pertama.** Naya menemukan perintah awal Inti: buat kota yang tidak pernah macet. Kota yang berhenti memang tidak macet.
@@ -91,14 +97,16 @@ Pemain datang untuk menembak bola. Karena itu cerita selalu pendek, dan selalu b
 |---|---|---|
 | Pertama kali menekan Main | Prolog empat adegan: kota berhenti, Inti menghitung, bola memantul, warung Bu Tari | 8 kalimat |
 | Sebelum berangkat | Obrolan di warung, berganti setiap run | 2 |
-| Pindah tempat | Adegan perjalanan: becak, lift barang, ojek, kereta, dan kota yang dipulihkan | 2 atau 3 |
-| Awal babak, putaran kedua dan seterusnya | Siaran radio | 1 |
+| Keluar dari satu tempat | Adegan perjalanan: becak, eskalator, lift barang, pipa air, perahu, ojek, kereta, dan kota yang dipulihkan | 2 atau 3 |
+| Awal tempat, putaran kedua dan seterusnya | Siaran radio | 1 |
 | Bertemu warga | Sapaan yang menjelaskan jasanya, berbeda setelah kenal | 1 |
 | Setelah memilih di tempat warga | Tanggapan warga, lalu jawaban pemain. Kalau dilewati, cukup celetukan di bawah layar | 2 |
 | Sebelum bos | Ucapan bos, lalu jawaban khas pemain yang dipilih | 2 |
+| Di tengah melawan bos | Balon suara (`BOSS_BARK`): mengejek, kesakitan, atau memberi petunjuk saat pukulan ditahan | 1 kalimat pendek |
+| Setelah bos kalah | Ucapan bos, lalu jawaban pemain (`BOSS_END`) | 2 |
 | Ruangan kejadian | Cerita kecil dengan dua pilihan | 1 layar |
 | Setelah Inti kalah | Satu bab cerita utama | 3 |
-| Saat tumbang | Satu kalimat, berbeda untuk setiap pemain | 1 |
+| Saat tumbang | Bos pamer, atau warga datang menolong, lalu pemain menjawab. Layar akhir menambah satu kalimat | 3 |
 | Menu Catatan | Prolog dan semua bab yang sudah terbuka | Bebas |
 
 Kucing oranye adalah kejadian berantai: kalau dielus, ia bisa muncul lagi membawa kartu.
@@ -110,9 +118,11 @@ Meniru ritme Archero: bersihkan ruangan, naik level, pilih kartu, pilih jalan.
 |---|---|
 | 1 | Lawan |
 | 2 | Lawan, dan satu atau dua jasa atau kejadian |
-| 3 | Lawan atau preman, dan satu atau dua jasa atau kejadian |
-| 4 | Lawan atau preman, kos, dan kadang satu jasa |
-| 5 | Bos |
+| Tengah | Lawan atau preman, dan satu atau dua jasa atau kejadian |
+| Sebelum bos | Lawan atau preman, kos, dan kadang satu jasa |
+| Terakhir | Bos |
+
+Pintu tidak pernah kembar, dan yang baru saja ditemui (jasa, kejadian, atau preman) tidak ditawarkan lagi di ruangan berikutnya. Lawan biasa boleh berturut-turut.
 
 ## Aturan malam
 Setiap putaran menambah satu aturan, dan aturannya menumpuk. Naya membacakannya di radio.
@@ -123,7 +133,7 @@ Setiap putaran menambah satu aturan, dan aturannya menumpuk. Naya membacakannya 
 5. Lembur: semua musuh menyerang 20% lebih keras.
 
 ## Menambah naskah
-Semua dialog ada di `src/story.js`. Kejadian ada di `EVENTS` dalam `src/sim.js`, karena pilihannya mengubah aturan. `node test.js` memeriksa bahwa setiap pemain, babak, dan bos punya naskah.
+Semua dialog ada di `src/story.js`. Kejadian ada di `EVENTS` dalam `src/sim.js`, karena pilihannya mengubah aturan. `node test.js` memeriksa bahwa setiap pemain, tempat, dan bos punya naskah.
 
 Ide yang belum dibuat:
 - Lebih banyak kejadian berantai.

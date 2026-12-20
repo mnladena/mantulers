@@ -12,6 +12,7 @@ let wonTimer = 0, shake = 0, freeze = 0, slow = 0, redFlash = 0, whiteFlash = 0,
 let walk = 0, arrive = 0, iris = 0, banner = 0; // perpindahan antar ruangan
 let pull = 0, swing = null, shotAngle = -Math.PI / 2, shotPower = 0, recoilX = 0, recoilY = 0, heroAt = { x: 110, y: 310 }; // ancang-ancang dan gerakan melepas bola
 let demo = false, cut = null, tutor = null; // cuplikan di menu, adegan cerita, dan latihan
+let bark = null, barkRest = 0, barkLow = false; // balon suara bos
 let bits = [], floats = [], rings = [], stars = [], bolts = [], trail = [];
 
 // ---------- Penyimpanan ----------
@@ -20,7 +21,7 @@ const store = {
   get(key) { try { return JSON.parse(localStorage.getItem('bns.' + key)); } catch { return null; } },
   set(key, value) { try { value === null ? localStorage.removeItem('bns.' + key) : localStorage.setItem('bns.' + key, JSON.stringify(value)); } catch { /* mode privat: main tanpa simpanan */ } },
 };
-const savedRun = () => { const r = store.get('run'); return r && r.v === 5 && CLASSES[r.cls] ? { ...newRun(r.cls), ...r } : null; };
+const savedRun = () => { const r = store.get('run'); return r && r.v === 6 && CLASSES[r.cls] ? { ...newRun(r.cls), ...r } : null; };
 
 // ---------- Audio (disintesis, tanpa file) ----------
 
@@ -72,7 +73,7 @@ function chooseTrack() {
 // ---------- Efek dari event simulasi ----------
 
 const GOLD = '#efcd6c', RED = '#e07466', ICE = '#b5dbe4', GREEN = '#aacf8b', BONE = '#f7f4ea', FIRE = '#e8a064';
-const BODY = { geng: '#8f7cb8', drone: '#a3afc6', bom: '#ff9a3d', tameng: '#7f98bd', robot: '#cf8a5c', teknisi: '#7fb894', ninja: '#79c3cc', motor: '#d0695c', juragan: '#f4efe2', ekskavator: '#dfb660', kardus: '#b99a6c', mini: '#b99a6c', pemadam: '#c4655a', magnet: '#c4655a', dj: '#c98fae', sniper: '#7d977a', kereta: '#6f8bb0', inti: '#82a9cc' };
+const BODY = { geng: '#8f7cb8', drone: '#a3afc6', bom: '#ff9a3d', tameng: '#7f98bd', robot: '#cf8a5c', teknisi: '#7fb894', ninja: '#79c3cc', motor: '#d0695c', juragan: '#f4efe2', ekskavator: '#dfb660', kardus: '#b99a6c', mini: '#b99a6c', pemadam: '#c4655a', magnet: '#c4655a', dj: '#c98fae', sniper: '#7d977a', kereta: '#6f8bb0', inti: '#82a9cc', manekin: '#d9c9ba', satpam: '#5f6f98', tikus: '#8a8296', belut: '#5f9fae', kepiting: '#d0604a', camar: '#d5dae2', ratu: '#d9608c', buaya: '#6fa872', kapten: '#c9624a' };
 const HEAT = ['#f5f3ea', '#f3e7b6', '#ecd083', '#e6b164', '#dd8d55', '#d06e50', '#c25562'];
 const heatColor = heat => HEAT[Math.min(heat, HEAT.length - 1)];
 const RAMP_FIRE = ['#564a60', '#a85148', '#d5804c', '#e5bb69', '#f5edd0'], RAMP_SMOKE = ['#4a456e', '#6b668f', '#9a94bc'];
@@ -176,6 +177,10 @@ const effects = {
   buff(e) { say('+1', e.x + 18, e.y - 14, RED); burst(e.x, e.y, '#c98fae', 6, 2, { rise: .6 }); tone(330, .1, { slide: 1.4, vol: .04 }); },
   steal(e) { say(`-${e.n} KOIN`, HERO.x, 530, GOLD); burst(HERO.x, HERO.y, GOLD, 8, 4); tone(900, .2, { type: 'square', slide: .4, vol: .04 }); },
   shift() { say('PINDAH JALUR', 200, 300, BONE); for (const w of fight.walls) smoke((w.x1 + w.x2) / 2, (w.y1 + w.y2) / 2, 4); noise(.3, .25); tone(220, .4, { type: 'square', slide: .7, vol: .05 }); jolt(8); },
+  dive(e) { say('MENYELAM', e.x, e.y, ICE); ring(e.x, e.y, 70, '#6fb0b8'); burst(e.x, e.y, '#8fc8cc', 22, 5); noise(.3, .14); tone(220, .35, { slide: .4, vol: .08 }); },
+  crate(e) { ring(e.x, e.y, 46, '#c9965c'); smoke(e.x, e.y, 14, 3); burst(e.x, e.y, '#c4884a', 12, 4); tone(80, .2, { slide: .5, vol: .18 }); noise(.12, .22); jolt(7); },
+  zap(e) { say('-2 PANTULAN', e.x, e.y - 22, GOLD); for (let i = 0; i < 10; i++) bit(e.x + (Math.random() - .5) * 40, e.y + (Math.random() - .5) * 40, { color: i % 2 ? '#f5edd0' : GOLD, size: 2, fade: .07 }); tone(980, .12, { type: 'square', slide: .5, vol: .05 }); },
+  snatch(e) { say(e.n ? 'NYOLONG +' + e.n : 'NYOLONG', e.x2, e.y2 - 16, GOLD); for (let k = 0; k < 1; k += .1) bit(e.x + (e.x2 - e.x) * k, e.y + (e.y2 - e.y) * k, { color: '#f4f4f0', size: 2, fade: .05 }); tone(1100, .16, { slide: 1.5, vol: .05 }); },
   attack(e) {
     star(e.x, e.y, 10, e.big ? FIRE : RED); bolts.push({ x: e.x, y: e.y, life: 1, color: e.big ? FIRE : BODY[e.kind], size: e.big ? 5 : 2 });
     if (e.soaked) { say('TAHAN ' + e.soaked, 290, 556, ICE); ring(HERO.x, HERO.y, 34, ICE); }
@@ -193,7 +198,7 @@ const effects = {
 // Arena digambar ke kanvas kecil, lalu diperbesar dengan kelipatan bulat supaya pixel tetap tajam.
 const low = newCanvas(VW, VH), g = low.getContext('2d'), decals = newCanvas(VW, VH);
 g.imageSmoothingEnabled = false;
-const theme = () => THEMES[run ? actOf(run) % THEMES.length : 0];
+const theme = () => PLACES[run ? actOf(run) : 0];
 
 function box(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
 function disc(x, y, r, c) { g.fillStyle = c; for (let d = -r; d <= r; d++) { const half = Math.floor(Math.sqrt(r * r - d * d) + .35); g.fillRect(x - half, y + d, half * 2 + 1, 1); } }
@@ -214,7 +219,7 @@ function drawFoe(e, i) {
   const t = fight.tick, big = !!BIG[e.kind], walking = Math.hypot(e.tx - e.x, e.ty - e.y) > 2, f = (walking ? t >> 2 : (t >> 4) + i) & 1;
   const age = t - e.hurtAt, born = Math.min(1, (t - e.bornAt + 1) / 14), r = Math.round(e.r / PX);
   e.sx = e.sx === undefined ? e.x : e.sx + (e.x - e.sx) * .35; e.sy = e.sy === undefined ? e.y : e.sy + (e.y - e.sy) * .35; // dorongan terlihat meluncur, bukan melompat
-  const cx = px(e.sx) + (age < 8 ? (t & 2 ? 1 : -1) : 0), cy = py(e.sy), lift = Math.round((1 - born) * 26) + (e.kind === 'drone' ? 4 + Math.round(Math.sin(t * .1 + i)) : 0);
+  const cx = px(e.sx) + (age < 8 ? (t & 2 ? 1 : -1) : 0), cy = py(e.sy), lift = Math.round((1 - born) * 26) + (e.kind === 'drone' || e.kind === 'camar' ? 4 + Math.round(Math.sin(t * .1 + i)) : 0);
   const hot = e.kind === 'ekskavator' ? slams(fight, e) : e.kind === 'inti' ? coreHot(fight) : e.kind === 'bom' && e.fuse === 1, s = foeSprite(e.kind, f, hot);
   const x = cx - (big ? 36 : 16), y = cy - (big ? 36 : 18) - lift;
   g.globalAlpha = .3; disc(cx, cy + 1, r, INK); g.globalAlpha = 1;
@@ -222,6 +227,10 @@ function drawFoe(e, i) {
   if (e.kind === 'magnet' && !e.frozen) for (const k of [0, .5]) { const z = 1 - (t * .012 + k) % 1; g.globalAlpha = .45 * z; hoop(cx, cy, Math.round(z * PULL / PX), '#b98fa0', 1, 10); g.globalAlpha = 1; }
   if (e.kind === 'sniper' && e.locked && !e.frozen && fight.phase !== 'flight') { const hx = px(HERO.x), hy = py(HERO.y); for (let k = t * .01 % .04; k < 1; k += .04) box(Math.round(cx + (hx - cx) * k), Math.round(cy + (hy - cy) * k), 1, 1, RED); hoop(hx, hy, 14, RED, 1, 4, t * .04); }
   if (e.kind === 'inti') { hoop(cx, cy, r + 5, hot ? FIRE : '#82a9cc', 2, 6, t * .04); text(hot ? 'PANAS 4+' : 'PANAS <4', cx, cy + 41, hot ? FIRE : ICE); }
+  if (e.kind === 'satpam' && !e.frozen) { g.globalAlpha = .5; hoop(cx, cy, Math.round(GUARD / PX), '#8fa6d0', 1, 16, t * .02); g.globalAlpha = 1; }
+  if (guardedBy(fight, e)) hoop(cx, cy, r + 3, '#8fa6d0', 1, 6, -t * .03);
+  if (e.kind === 'ratu') { const k = Math.round((1 - bargain(e)) * 100); text(k > 0 ? `DISKON ${k}%` : k ? `NAIK ${-k}%` : 'HARGA PAS', cx, cy + 41, k > 0 ? '#eda3bf' : GOLD); }
+  if (e.kind === 'buaya' && e.ethereal) for (const k of [0, .5]) { const z = (t * .012 + k) % 1; g.globalAlpha = .6 * (1 - z); hoop(cx, cy + 8, 12 + z * 26, '#8fc8cc', 1); g.globalAlpha = 1; }
   if (warded(fight, e)) { hoop(cx, cy, r + 5, GOLD, 2, 8, t * .05); glow(cx, cy, r + 4, '#6a5a1a', .25); }
   if (e.elite) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(s.tint(GOLD), x + dx, y + dy);
   g.globalAlpha = e.ethereal ? .38 : born;
@@ -274,8 +283,9 @@ function drawDoors() {
   for (const [i, d] of fight.doors.entries()) {
     const x = px(d.x), on = fight.chosen === i, bob = fight.tick >> 4 & 1;
     g.globalAlpha = .16; for (let k = 0; k < 5; k++) box(x - 15 - k * 3, 26 + k * 6, 31 + k * 6, 6, '#f3dc9a'); g.globalAlpha = 1;
-    g.drawImage(doorSprite(d.type).image, x - 24, -1); text(ROOM_NAME[d.type], x, 6, BONE, 1, null);
-    const icon = iconSprite(d.type, on ? '#ffffff' : INK, null).image; box(x - 8, 30 + bob, 17, 15, INK); box(x - 7, 31 + bob, 15, 13, on ? '#7fb27e' : '#ecd9a0'); g.drawImage(icon, x - 5, 32 + bob);
+    const type = doorLook(d.type);
+    g.drawImage(doorSprite(type).image, x - 24, -1); text(ROOM_NAME[type], x, 6, BONE, 1, null);
+    const icon = iconSprite(type, on ? '#ffffff' : INK, null).image; box(x - 8, 30 + bob, 17, 15, INK); box(x - 7, 31 + bob, 15, 13, on ? '#7fb27e' : '#ecd9a0'); g.drawImage(icon, x - 5, 32 + bob);
   }
 }
 // Lapak tiap tokoh, supaya jasanya terbaca sebelum bicara.
@@ -329,7 +339,7 @@ function drawHand() {
 }
 function drawCut() {
   g.globalAlpha = 1; CUTS[cut.scene](g, cut.t, run ? run.cls : 'sueb');
-  if (cut.title) { g.globalAlpha = Math.min(1, cut.t / 20); box(0, 16, VW, 26, INK); text(cut.title.toUpperCase(), 110, 29, GOLD); g.globalAlpha = 1; }
+  if (cut.title) { g.globalAlpha = Math.min(1, cut.t / 20); box(0, 16, VW, cut.note ? 33 : 26, INK); text(cut.title.toUpperCase(), 110, cut.note ? 26 : 29, GOLD); if (cut.note) text(cut.note, 110, 39, '#d5d9e2'); g.globalAlpha = 1; }
   const open = Math.min(1, cut.t / 16); if (open < 1) { const bar = Math.round((1 - open) * VH / 2); box(0, 0, VW, bar, INK); box(0, VH - bar, VW, bar, INK); }
 }
 
@@ -429,8 +439,39 @@ function drawAim(angle) {
   }
 }
 
+// Balon suara bos, di bawah badannya. Hilang selama pemain membidik supaya tidak menutupi garis bidik.
+const bossNow = () => fight.enemies.find(e => e.boss && e.hp > 0);
+const PITCH = { motor: 150, juragan: 190, ratu: 420, ekskavator: 90, buaya: 120, kapten: 165, kereta: 210, inti: 300 };
+function speak(mood, sure) {
+  const b = bossNow();
+  if (!b || demo || barkRest > 0 && !sure) return;
+  const list = BOSS_BARK[b.kind][mood], fresh = list.filter(t => !bark || t !== bark.full), full = pick(fresh.length ? fresh : list), lines = [''];
+  for (const w of full.split(' ')) { const i = lines.length - 1; if (textWidth(lines[i] + ' ' + w) > 112) lines.push(w); else lines[i] = (lines[i] + ' ' + w).trim(); }
+  bark = { full, lines, t: 0 }; barkRest = 230;
+  for (let i = 0; i < 4; i++) tone(PITCH[b.kind] * (1 + (i * 3 % 4) * .08), .05, { type: 'square', vol: .025, delay: i * .07 });
+}
+// Memilih ucapan dari kejadian pertarungan. Ucapan `block` sekaligus petunjuk cara mengalahkannya.
+function listen(e) {
+  const b = bossNow(); if (!b) return;
+  if (e.t === 'hit' && fight.enemies[e.id] === b) {
+    if (!barkLow && b.hp < b.maxHP * .35) { barkLow = true; speak('low', true); }
+    else if (e.how === 'block') speak('block'); else if (e.how === 'crit' || e.dmg > b.maxHP * .12) speak('hurt');
+  } else if (e.t === 'attack' && e.kind === b.kind) speak(e.big ? 'skill' : 'attack');
+  else if (['steal', 'shift', 'crate', 'dive'].includes(e.t) || e.t === 'summon' && fight.phase === 'enemy') speak('skill');
+}
+function drawBark() {
+  const b = bossNow(); if (!bark || bark.t > 150 || !b || drag || keys !== null) return;
+  const w = Math.max(...bark.lines.map(textWidth)) + 12, h = bark.lines.length * 10 + 7, bx = px(b.sx === undefined ? b.x : b.sx), x = Math.round(Math.max(14, Math.min(206 - w, bx - w / 2))), y = py(b.y) + (['inti', 'ratu'].includes(b.kind) ? 51 : 43) + Math.max(0, 4 - bark.t);
+  box(x, y - 1, w, h + 2, INK); box(x - 1, y, w + 2, h, INK); box(x, y, w, h, CREAM);
+  const at = Math.max(x + 6, Math.min(x + w - 7, bx)); for (let i = 0; i < 5; i++) { box(at - i - 1, y - 5 + i, i * 2 + 3, 1, INK); if (i) box(at - i, y - 5 + i, i * 2 + 1, 1, CREAM); } // ekor balon
+  bark.lines.forEach((line, i) => text(line, x + w / 2, y + 9 + i * 10, INK, 1, null));
+}
+
 function drawAmbient(scene) {
   const t = fight.tick;
+  if (scene === 'mal') for (let i = 0; i < 6; i++) { const k = (t + i * 37) % 120, n = k < 8 ? 2 : 1, x = 24 + i * 61 % 176, y = 40 + i * 97 % 260; if (k < 16) { box(x - n, y, n * 2 + 1, 1, '#e8dce6'); box(x, y - n, 1, n * 2 + 1, '#e8dce6'); } } // kilap lantai
+  if (scene === 'kolong') for (let i = 0; i < 5; i++) { const k = (t + i * 29) % 90; g.globalAlpha = .5 * (1 - k / 90); hoop(94 + i * 17 % 34, 50 + i * 59, 1 + k / 12, '#8fc8cc'); g.globalAlpha = 1; } // tetesan air
+  if (scene === 'pelabuhan') for (let i = 0; i < 12; i++) box((i % 2 ? 212 : 3) + Math.round(Math.sin(t * .04 + i) * 2), 22 + i * 25, 5, 1, '#8fc0d0'); // ombak
   if (scene === 'pasar') {
     for (const [i, x] of [30, 72, 148, 190].entries()) glow(x, 18, 17, '#80401a', .2 + Math.sin(t * .09 + i * 2) * .04);
     for (let i = 0; i < 9; i++) { const x = 20 + (i * 47 + t * .12) % 180, y = 40 + (i * 71) % 250 + Math.sin(t * .03 + i) * 8; if ((t + i * 30) % 90 < 60) { box(Math.round(x), Math.round(y), 1, 1, '#ecdaa5'); glow(Math.round(x), Math.round(y), 3, '#6a5a1a', .25); } }
@@ -449,8 +490,8 @@ function drawStatus() {
   if (fight.limit && n) text(`TEMBAKAN ${Math.min(fight.turn, fight.limit)}/${fight.limit}`, 110, 24, GOLD);
   if (fight.twist === 'waktu' && n) text(fight.turn <= 4 ? `GILIRAN ${fight.turn}/4` : 'WAKTU HABIS', 110, 24, fight.turn <= 4 ? GOLD : RED);
   if (banner > 0) { // papan nama ruangan
-    const up = Math.min(1, banner / 12), big = run.room === 'boss' ? ENEMIES[BOSSES[actOf(run) % BOSSES.length]].name.toUpperCase() : fight.twist ? TWISTS[fight.twist].name : run.room === 'bonus' ? 'GUDANG CELENGAN' : ROOM_NAME[run.room];
-    g.globalAlpha = .85 * up; box(0, 136, VW, 34, INK); g.globalAlpha = up; text(`RUANGAN ${run.floor}  ${THEMES[actOf(run) % THEMES.length].name.toUpperCase()}`, 110, 144, '#c3c8d4'); text(big, 110, 158, GOLD, big.length > 17 ? 1 : 2); g.globalAlpha = 1;
+    const up = Math.min(1, banner / 12), big = run.room === 'boss' ? ENEMIES[theme().boss].name.toUpperCase() : fight.twist ? TWISTS[fight.twist].name : run.room === 'bonus' ? 'GUDANG CELENGAN' : ROOM_NAME[run.room];
+    g.globalAlpha = .85 * up; box(0, 136, VW, 34, INK); g.globalAlpha = up; text(`${theme().name.toUpperCase()}  ${spot(run.floor).step}/${theme().rooms}`, 110, 144, '#c3c8d4'); text(big, 110, 158, GOLD, big.length > 17 ? 1 : 2); g.globalAlpha = 1;
   }
   const plate = (x, icon, color, value, tint) => { g.globalAlpha = .75; box(x, 296, 38, 17, INK); g.globalAlpha = 1; g.drawImage(iconSprite(icon, color).image, x + 3, 299); text(value, x + 26, 305, tint); };
   if (fight.phase === 'aim') { const danger = incoming(run, fight); plate(16, 'sword', RED, danger, danger > fight.block ? '#e79a8e' : GREEN); }
@@ -479,7 +520,7 @@ function draw() {
     for (const b of fight.balls) { drawBall(b); if (b.power >= .7) text(b.left, px(b.x), py(b.y) - 10); }
     if (shot !== null) drawAim(shot);
     for (const b of bolts) { const k = 1 - b.life, x = px(b.x + (HERO.x - b.x) * k), y = py(b.y + (HERO.y - b.y) * k); glow(x, y, b.size + 4, '#803a1a', .3); disc(x, y, b.size + 1, INK); disc(x, y, b.size, b.color); box(x - 1, y - 1, 1, 1, BONE); }
-    drawTwist(); drawStatus(); drawHand();
+    drawBark(); drawTwist(); drawStatus(); drawHand();
     for (const f of floats) if (f.life > .2 || fight.tick & 2) { const w = textWidth(f.text) * f.scale / 2; text(f.text, Math.max(12 + w, Math.min(208 - w, px(f.x))), Math.max(24, py(f.y)), f.color, f.scale); }
     if (redFlash > 0) { g.globalAlpha = redFlash * .22; for (let i = 0; i < 5; i++) { const d = i * 5; box(0, 0, VW, 22 - d, RED); box(0, VH - 22 + d, VW, 22 - d, RED); box(0, 0, 22 - d, VH, RED); box(VW - 22 + d, 0, 22 - d, VH, RED); } g.globalAlpha = 1; }
     if (whiteFlash > 0) { g.globalAlpha = whiteFlash * .6; box(0, 0, VW, VH, BONE); g.globalAlpha = 1; }
@@ -498,6 +539,7 @@ function animate() {
   shake = shake < .6 ? 0 : shake * .87; redFlash = Math.max(0, redFlash - .05); whiteFlash = Math.max(0, whiteFlash - .12);
   recoilX *= .78; recoilY *= .78;
   if (heroHurt) heroHurt--;
+  if (bark) bark.t++; if (barkRest > 0) barkRest--; else if (canAim() && !drag && keys === null && t % 420 === 419) speak('idle');
   for (const b of bits) {
     if (b.home && --b.home < 12) { const dx = HERO.x - b.x, dy = HERO.y - b.y, d = Math.hypot(dx, dy) || 1; b.vx = dx / d * 11; b.vy = dy / d * 11; if (d < 14) b.life = 0; }
     b.x += b.vx; b.y += b.vy - (b.rise || 0); b.vx *= b.drag; b.vy *= b.drag; b.life -= b.fade;
@@ -605,7 +647,7 @@ function selectScreen() {
 
 // Menu utama. Di belakangnya, permainan memainkan dirinya sendiri sebagai cuplikan.
 function startDemo() {
-  demo = true; run = newRun(pick(Object.keys(CLASSES))); run.floor = pick([1, 2, 4, 7, 8, 12, 16]); run.room = 'fight'; run.multi = 2; run.hp = run.maxHP = 999;
+  demo = true; run = newRun(pick(Object.keys(CLASSES))); run.floor = pick([1, 2, 4, 8, 10, 14, 16, 22, 29, 36]); run.room = 'fight'; run.multi = 2; run.hp = run.maxHP = 999;
   fight = newFight(run, 'fight'); resetView(); iris = 0; arrive = 0;
 }
 function stopDemo() { if (demo) { demo = false; run = fight = null; } }
@@ -635,8 +677,8 @@ function prologue(done) {
   next();
 }
 // Adegan layar penuh dengan dialog di bawahnya. `skip` melewati seluruh rangkaian.
-function playCut(scene, title, lines, done, skip = done) {
-  cut = { scene, title, t: 0 }; panel.hidden = true; $('#exits').hidden = true; document.body.classList.toggle('menu', !run || !fight); tip.textContent = '';
+function playCut(scene, title, lines, done, skip = done, note = '') {
+  cut = { scene, title, note, t: 0 }; panel.hidden = true; $('#exits').hidden = true; document.body.classList.toggle('menu', !run || !fight); tip.textContent = '';
   talk(lines, () => { cut = null; done(); }, [], () => { cut = null; skip(); });
 }
 // Obrolan di warung, lalu latihan kalau ini pertama kali.
@@ -667,7 +709,7 @@ function settingsScreen() {
   stopDemo();
   const slide = (label, key) => h('label', { className: 'slide' }, label, h('input', { type: 'range', min: 0, max: 10, value: volume[key], oninput: e => { volume[key] = +e.target.value; store.set('vol', volume); setVolumes(); if (key === 'sfx') tone(520, .12); } }));
   const buzzBox = h('input', { type: 'checkbox', checked: store.get('buzz') !== false, onchange: e => { store.set('buzz', e.target.checked); buzz(20); } });
-  let sure = false; const wipe = go('Hapus semua data', () => { if (!sure) { sure = true; wipe.textContent = 'Yakin? Semua kemajuan hilang'; return; } for (const k of ['run', 'best', 'bolts', 'talents', 'chapter', 'seen', 'met', 'aimed', 'tutor', 'prologue', 'departs', 'cls']) store.set(k, null); titleScreen(); }, true);
+  let sure = false; const wipe = go('Hapus semua data', () => { if (!sure) { sure = true; wipe.textContent = 'Yakin? Semua kemajuan hilang'; return; } for (const k of ['run', 'best', 'bolts', 'talents', 'chapter', 'seen', 'met', 'aimed', 'tutor', 'prologue', 'departs', 'cls', 'falls']) store.set(k, null); titleScreen(); }, true);
   show(heading('Setelan', 'Disimpan di perangkat ini.'), h('div', { className: 'sheet' }, slide('Musik', 'music'), slide('Efek suara', 'sfx'), h('label', { className: 'slide' }, 'Getar', buzzBox)), go('Putar ulang prolog', () => prologue(titleScreen), true), wipe, gap(), go('Kembali', titleScreen));
 }
 
@@ -704,7 +746,10 @@ function endTutorial() {
 
 // ---------- Alur ruangan ----------
 
-const ROOM_NAME = { fight: 'LAWAN', elite: 'PREMAN', shop: 'WARUNG', treasure: 'PAKET', rest: 'KOS', boss: 'BOS', loan: 'RENTENIR', event: 'KEJADIAN', cards: 'KARTU', coach: 'PELATIH', bonus: 'GUDANG' };
+// Sesudah bos, satu-satunya pintu adalah jalan keluar menuju tempat berikutnya.
+const doorLook = type => placeDone(run) ? 'exit' : type;
+const exitHint = () => `Dari ${theme().name}` + (actOf(run) + 1 < PLACES.length ? ` ke ${PLACES[actOf(run) + 1].name}` : '. Semoga sudah pagi');
+const ROOM_NAME = { exit: 'KELUAR', fight: 'LAWAN', elite: 'PREMAN', shop: 'WARUNG', treasure: 'PAKET', rest: 'KOS', boss: 'BOS', loan: 'RENTENIR', event: 'KEJADIAN', cards: 'KARTU', coach: 'PELATIH', bonus: 'GUDANG' };
 const ROOM_HINT = { fight: 'Pengalaman dan koin', elite: 'Lawan berat, hadiah barang unik', shop: 'Makanan dan barang titipan', treasure: 'Ambil satu barang unik', rest: 'Tidur atau latihan', boss: 'Penjaga tempat ini', loan: 'Barang unik, dibayar HP maksimum', event: 'Cerita dengan dua pilihan', cards: 'Beli kartu sampai Legenda', coach: 'Kuatkan atau ganti jurus', bonus: 'Pecahkan celengan, tanpa serangan' };
 const ROOM_NPC = { shop: 'tari', treasure: 'ujang', rest: 'broto', loan: 'bram', cards: 'gina', coach: 'deni' };
 let chat = { text: '', bought: false }; // ucapan terakhir tokoh di layar dagangannya
@@ -712,13 +757,13 @@ let roomPanel = null, calmEvent = null; // layar tokoh di ruangan tenang, dan ke
 
 function resetView() {
   panel.hidden = !demo; drag = keys = roomPanel = calmEvent = swing = null; wonTimer = walk = 0; iris = 1; arrive = 1; banner = 0; pull = 0; heroAt = { x: px(HERO.x), y: py(HERO.y) + 3 };
-  bits = []; floats = []; rings = []; stars = []; bolts = []; trail = []; planKey = ''; slow = freeze = shake = redFlash = whiteFlash = heroHurt = recoilX = recoilY = 0;
+  bits = []; floats = []; rings = []; stars = []; bolts = []; trail = []; planKey = ''; bark = null; barkRest = 90; barkLow = false; slow = freeze = shake = redFlash = whiteFlash = heroHurt = recoilX = recoilY = 0;
   decals.getContext('2d').clearRect(0, 0, VW, VH); document.body.classList.toggle('menu', demo); $('#exits').hidden = true;
 }
 function startRoom() {
   store.set('run', run);
-  const act = actOf(run) % THEMES.length, loop = loopOf(run), first = run.floor % ROWS === 1, trip = TRAVEL[act];
-  if (first && run.floor > 1) return playCut(trip.scene, trip.title, trip.lines, () => openRoom(act, loop, first));
+  const { act, loop, step } = spot(run.floor), first = step === 1, trip = TRAVEL[act], from = PLACES[(act || PLACES.length) - 1].name;
+  if (first && run.floor > 1) return playCut(trip.scene, `Keluar dari ${from}`, trip.lines, () => openRoom(act, loop, first), undefined, act ? `menuju ${PLACES[act].name}` : 'kota dipulihkan');
   openRoom(act, loop, first);
 }
 function openRoom(act, loop, first) {
@@ -747,8 +792,8 @@ function showExits() {
   const el = $('#exits'), who = ROOM_NPC[run.room];
   el.replaceChildren(...[
     roomPanel && h('button', { className: 'talkto', onclick: roomPanel }, art(who ? npcSprite(who).image : artSprite(calmEvent.art).image, 1), h('span', {}, who ? `${GREET[who].cta}, ${NAMES[who]}` : calmEvent.title)),
-    h('p', {}, 'Pilih jalan berikutnya'),
-    h('div', { className: 'ways' }, fight.doors.map((d, i) => h('button', { className: d.type, onclick: () => leaveThrough(i) }, art(iconSprite(d.type, INK, null).image, 2), h('b', {}, title(ROOM_NAME[d.type])), h('span', {}, ROOM_HINT[d.type])))),
+    h('p', {}, placeDone(run) ? `${theme().name} sudah aman` : 'Pilih jalan berikutnya'),
+    h('div', { className: 'ways' }, fight.doors.map((d, i) => h('button', { className: doorLook(d.type), onclick: () => leaveThrough(i) }, art(iconSprite(doorLook(d.type), INK, null).image, 2), h('b', {}, title(ROOM_NAME[doorLook(d.type)])), h('span', {}, placeDone(run) ? exitHint() : ROOM_HINT[d.type])))),
   ].filter(Boolean));
   el.hidden = false; tip.textContent = '';
 }
@@ -759,9 +804,13 @@ function nextRoom() { enterRoom(run, fight.chosen); startRoom(); }
 function afterFight() {
   if (demo) return startDemo();
   if (tutor) return endTutorial();
-  if (fight.phase === 'lost') return overScreen();
+  if (fight.phase === 'lost') { // bos pamer, atau warga datang menolong, lalu pemain menjawab
+    const boss = fight.enemies.find(e => e.boss), n = store.get('falls') || 0, own = FALL_HERO[run.cls]; store.set('falls', n + 1);
+    return talk([boss ? [boss.kind, BOSS_END[boss.kind].win] : FALL_HELP[n % FALL_HELP.length], ['hero', own[n % own.length]]], overScreen);
+  }
   const { type } = fight; twistReward(run, fight);
   const healed = type === 'bonus' ? 0 : recover(run, type), gain = `+${fight.earned} koin.${healed ? ` Pulih ${healed} HP.` : ''}`, steps = [];
+  if (type === 'boss') { const kind = theme().boss, end = BOSS_END[kind]; steps.push(done => talk([[kind, end.beaten], ['hero', end[run.cls]]], done)); }
   if (type === 'boss') steps.push(done => relicScreen('Bos tumbang', `${gain} HP maksimum +10.`, 3, done));
   if (type === 'elite') steps.push(done => relicScreen('Preman tumbang', gain, 3, done));
   steps.push(done => levelUp(done, gain));
@@ -784,21 +833,23 @@ function talk(lines, done, choices = [], skip) {
   if (!lines.length) { box.hidden = true; return done(); }
   let i = 0, shown = 0, timer = 0;
   const words = () => typeof lines[i][1] === 'string' ? lines[i][1] : lines[i][1][run.cls];
+  // Sisa kalimat tetap memakan tempat tetapi tidak terlihat, supaya kotak dan barisnya tidak bergeser saat diketik.
+  const type = () => text.replaceChildren(words().slice(0, shown), h('span', { className: 'unsaid' }, words().slice(shown)));
   const name = h('b'), role = h('small'), text = h('p', { ariaLive: 'polite' }), face = h('i'), more = h('div', { className: 'choices' });
   const close = act => { clearInterval(timer); box.hidden = true; canvas.focus({ preventScroll: true }); act(); };
   const next = h('button', { className: 'next', onclick: () => {
-    if (shown < words().length) { shown = words().length; text.textContent = words(); face.classList.remove('talking'); return reveal(); }
+    if (shown < words().length) { shown = words().length; type(); return reveal(); }
     if (++i < lines.length) return line();
     i--; if (!choices.length) close(done);
   } }, face, h('span', {}, name, role, text));
   const reveal = () => { if (i === lines.length - 1 && choices.length && !more.children.length) { more.append(...choices.map((c, n) => go(c.label, () => close(c.act), n > 0))); more.firstChild.focus({ preventScroll: true }); } };
   const line = () => {
-    const [who] = lines[i], full = words(); shown = calm ? full.length : 0; text.textContent = calm ? full : '';
+    const [who] = lines[i], full = words(); shown = calm ? full.length : 0; type();
     name.textContent = who === 'hero' ? HERO_NAMES[run.cls] : NAMES[who]; role.textContent = who === 'hero' ? CLASSES[run.cls].name : ROLES[who];
     face.replaceChildren(art(faceOf(who), faceOf(who).width > 40 ? 1 : 2)); box.className = who === 'hero' ? 'me' : '';
     clearInterval(timer); if (calm) return reveal();
-    let rest = 0; face.classList.add('talking');
-    timer = setInterval(() => { if (shown >= full.length) { clearInterval(timer); face.classList.remove('talking'); return reveal(); } if (rest-- > 0) return; shown = Math.min(full.length, shown + 2); const said = full.slice(0, shown); text.textContent = said; rest = /[.!?]\s?$/.test(said) ? 8 : /,\s?$/.test(said) ? 4 : 0; // jeda napas di tanda baca
+    let rest = 0;
+    timer = setInterval(() => { if (shown >= full.length) { clearInterval(timer); return reveal(); } if (rest-- > 0) return; shown = Math.min(full.length, shown + 2); const said = full.slice(0, shown); type(); rest = /[.!?]\s?$/.test(said) ? 8 : /,\s?$/.test(said) ? 4 : 0; // jeda napas di tanda baca
       if (shown % 6 === 0) tone(who === 'hero' ? 320 : who === 'inti' ? 140 : 230, .03, { type: 'square', vol: .012 }); }, 28);
   };
   box.replaceChildren(...[next, more, !choices.length && h('button', { className: 'skip', onclick: () => close(skip || done) }, 'Lewati')].filter(Boolean));
@@ -930,7 +981,7 @@ function baseScreen() {
 function notesScreen() {
   stopDemo(); run = fight = null;
   const n = store.get('chapter') || 0, said = (who, t) => h('p', {}, h('strong', {}, (who === 'hero' ? 'Kamu' : NAMES[who]) + ': '), t);
-  show(heading('Catatan Naya', 'Satu bab terbuka setiap kali Inti dikalahkan, di ruangan ke-25, 50, dan seterusnya.'),
+  show(heading('Catatan Naya', 'Satu bab terbuka setiap kali Inti dikalahkan, di ruangan ke-' + LOOP + ', ' + LOOP * 2 + ', dan seterusnya.'),
     h('div', { className: 'sheet' }, h('h3', {}, 'Malam Panjang'), PROLOGUE.flatMap(s => s.lines).map(([who, t]) => said(who, t))), go('Putar prolog', () => prologue(notesScreen), true),
     CHAPTERS.map((c, i) => i < n ? h('div', { className: 'sheet' }, h('h3', {}, `${i + 1}. ${c.title}`), c.lines.map(([who, t]) => said(who, t)))
       : h('div', { className: 'sheet shut' }, h('h3', {}, `${i + 1}. ???`), h('p', {}, i === n ? 'Kalahkan Inti sekali lagi.' : 'Belum terdengar.'))),
@@ -1011,7 +1062,7 @@ function frame60() {
   stepSwing(); tick(run, fight);
   for (const e of fight.events.splice(0)) {
     if (tutor) { if (e.t === 'skill') tutor.skilled = true; if (e.t === 'hit' && fight.balls.some(b => b.heat)) tutor.hot = true; }
-    effects[e.t](e);
+    effects[e.t](e); listen(e);
   }
   if (demo) playDemo(); if (tutor) stepTutor();
   animate();
@@ -1023,7 +1074,9 @@ function frame60() {
 let last = 0, acc = 0;
 function loop(now) {
   acc += Math.min(100, now - (last || now)); last = now;
-  for (; acc >= 1000 / 60; acc -= 1000 / 60) { if (cut) cut.t++; else if (fight && (panel.hidden || demo) && !bag.open && ($('#talk').hidden || iris > 0)) frame60(); }
+  const live = () => !cut && fight && (panel.hidden || demo) && !bag.open && ($('#talk').hidden || iris > 0);
+  for (; acc >= 1000 / 60; acc -= 1000 / 60) { if (cut) cut.t++; else if (live()) frame60(); }
+  if (!live()) shake = recoilX = recoilY = 0; // getaran hanya mereda di frame60, jadi tanpa ini layar bergoyang terus selama dialog
   if (panel.hidden || demo) { draw(); if (!demo) refreshHUD(); }
   Music.play(chooseTrack());
   requestAnimationFrame(loop);
