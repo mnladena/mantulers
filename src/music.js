@@ -1,5 +1,5 @@
 'use strict';
-// Musik latar yang disintesis langsung, tanpa file audio. Satu lagu per tempat.
+// Musik latar yang disintesis langsung. Satu lagu per tempat. Pengecualian: lagu menu memakai rekaman dari intro.js kalau tersedia.
 // Lagu = akor per birama + pola 16 ketukan. Melodi ditulis sebagai derajat tangga nada (0 = nada dasar, 7 = oktaf), '.' = diam.
 
 const MODES = { mayor: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], harmonik: [0, 2, 3, 5, 7, 8, 11], frigia: [0, 1, 3, 5, 7, 8, 10] };
@@ -74,24 +74,37 @@ const Music = (() => {
     return len;
   }
 
-  let ctx = null, bus = null, track = null, gain = null, step = 0, next = 0, timer = 0;
+  let ctx = null, bus = null, track = null, gain = null, step = 0, next = 0, timer = 0, source = null;
+  const tapes = {}; // rekaman: nama lagu -> AudioBuffer, atau null selama masih dibaca
+  const TAPE_VOL = .35; // rekaman jauh lebih keras daripada lagu sintesis
+  function spin() { // rekaman berputar tanpa jeda
+    if (!tapes[track]) return;
+    source = ctx.createBufferSource(); source.buffer = tapes[track]; source.loop = true; source.connect(gain); source.start();
+  }
+  function loadTape(name, base64) {
+    tapes[name] = null;
+    ctx.decodeAudioData(Uint8Array.from(atob(base64), c => c.charCodeAt(0)).buffer, buffer => { tapes[name] = buffer; if (track === name) spin(); }, () => { delete tapes[name]; }); // gagal dibaca: kembali ke lagu sintesis
+  }
   function tick() {
+    if (track in tapes) return;
     if (!track || ctx.state !== 'running') return;
     if (next < ctx.currentTime - .5) next = ctx.currentTime + .05; // tab sempat tidur
     while (next < ctx.currentTime + .25) next += playStep(ctx, gain, track, step++, next);
   }
   return {
     playStep,
-    attach(context, out) { ctx = context; bus = out; clearInterval(timer); timer = setInterval(tick, 70); const name = track; track = null; if (name) this.play(name); },
+    tape() { if (ctx && window.INTRO_WAV && !('menu' in tapes)) loadTape('menu', window.INTRO_WAV); },
+    attach(context, out) { ctx = context; bus = out; this.tape(); clearInterval(timer); timer = setInterval(tick, 70); const name = track; track = null; if (name) this.play(name); },
     // Berganti lagu dengan memudar silang singkat. Lagu yang sama tidak diulang dari awal.
     play(name) {
       if (name === track) return;
       track = name;
       if (!ctx) return;
       const now = ctx.currentTime;
+      if (source) { source.stop(now + .6); source = null; }
       if (gain) { const old = gain; old.gain.cancelScheduledValues(now); old.gain.setValueAtTime(old.gain.value, now); old.gain.linearRampToValueAtTime(0, now + .5); setTimeout(() => old.disconnect(), 900); }
-      gain = ctx.createGain(); gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(TRACKS[name].vol || 1, now + .6); gain.connect(bus);
-      step = 0; next = now + .1;
+      gain = ctx.createGain(); gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(name in tapes ? TAPE_VOL : TRACKS[name].vol || 1, now + .6); gain.connect(bus);
+      step = 0; next = now + .1; spin();
     },
     get track() { return track; },
   };

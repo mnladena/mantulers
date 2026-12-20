@@ -54,6 +54,8 @@ Setiap pemain punya gerakan sendiri: King Sueb menendang, Pak Yono mengayun rake
 - Di menu utama, `startDemo()` menjalankan permainan sungguhan tanpa suara sebagai latar.
 
 ## Musik
+Lagu menu memakai rekaman `intro.js` (WAV dalam base64, supaya bisa diputar tanpa server). Kalau berkas itu tidak ada, lagu sintesis `menu` dipakai. Mengganti rekamannya: `node -e "const f=require('fs');f.writeFileSync('src/intro.js','window.INTRO_WAV = \'' + f.readFileSync('lagu.wav','base64') + '\';\nif (typeof Music !== \'undefined\') Music.tape();\n')"`. Keras lemahnya diatur `TAPE_VOL`. Lagu lain:
+
 `music.js` menyintesis lagu dari pola 16 ketukan. Satu entri `TRACKS` berisi tempo, tangga nada, akor, pola, melodi, dan urutan lapisan. `chooseTrack()` (`game.js`) memilih lagu sesuai tempat. Nama babak di `SCENES` harus punya lagu dengan nama yang sama.
 
 ## Seni pixel

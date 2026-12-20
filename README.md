@@ -1,5 +1,5 @@
 # Mantulers
-Roguelike ricochet pixel art tampak atas di tengah kota: pantulkan bola, panaskan, rebut lagi kotamu ruangan demi ruangan. Tanpa batas akhir. HTML, CSS, dan JavaScript polos tanpa dependency dan tanpa aset eksternal.
+Roguelike ricochet pixel art tampak atas di tengah kota: pantulkan bola, panaskan, rebut lagi kotamu ruangan demi ruangan. Tanpa batas akhir. HTML, CSS, dan JavaScript polos tanpa dependency; semua gambar dan suara digambar atau disintesis lewat kode, kecuali lagu menu yang ditanam di `src/intro.js`.
 
 ## Menjalankan
 Buka `index.html` di browser modern. Tidak perlu server atau internet.
