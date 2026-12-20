@@ -268,8 +268,12 @@ for (let i = 0; i < 150; i++) {
   while (f.phase === 'flight' && !f.events.some(v => v.t === 'smash')) S.tick(run, f);
   assert.strictEqual(f.events.filter(v => v.t === 'bounce').length, 2); assert(f.balls[0].charged);
 }
+{ // Main Ganda: hanya satu salinan yang memberi block; Pemadam cuma menghapus separuh panas Tikno
+  const { run, f } = arena(['geng'], 'yono'); S.shoot(run, f, -1.2); S.useSkill(run, f); assert.deepStrictEqual(f.balls.map(b => b.caught), [false, true]);
+  const t = arena(['pemadam'], 'tikno'), e = t.f.enemies[0], ball = { x: e.x, y: e.y + 30, power: 1, heat: 6, left: 8 }; e.hp = e.maxHP = 9999; S.strike(t.run, t.f, ball, e); assert.strictEqual(ball.heat, 3);
+}
 { // bola arang: api menjalar ke musuh terdekat
-  const { run, f } = arena(['geng', 'geng'], 'tikno'); f.enemies[0].burn = 9; S.hurt(run, f, f.enemies[0], 999); assert.strictEqual(f.enemies[1].burn, 5);
+  const { run, f } = arena(['geng', 'geng'], 'tikno'); f.enemies[0].burn = 9; S.hurt(run, f, f.enemies[0], 999); assert.strictEqual(f.enemies[1].burn, Math.ceil(9 * run.spread));
 }
 for (const cls of Object.keys(S.CLASSES)) for (let i = 0; i < 60; i++) { // bekal khusus hanya untuk pemainnya
   const run = S.newRun(cls); { const deal = S.boonChoices(run); assert(deal.every(b => !b.cls || b.cls === cls)); assert.strictEqual(new Set(deal.map(b => b.name)).size, 3); } assert(S.relicChoices(run, 3).every(id => !S.RELICS[id].cls || S.RELICS[id].cls === cls));

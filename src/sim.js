@@ -44,13 +44,13 @@ const CLASSES = {
     name: 'Legenda Tenis', text: 'Bijak, kadang ngelawak. 8% kritis, garis bidik lebih panjang.',
     ball: 'Bola Tenis', ballText: 'Rally: dua pantulan dinding beruntun membuat pukulan berikutnya jadi smash, pasti kritis.',
     skill: 'break',
-    stats: { maxHP: 98, damage: 8, crit: .08, sight: 4, rally: 2 },
+    stats: { maxHP: 112, damage: 8, crit: .08, sight: 4, rally: 2, block: 1 },
   },
   tikno: {
-    name: 'Bintang Basket', text: 'Angkuh, tapi memang jago. Setiap pukulan membakar.',
-    ball: 'Bola Basket', ballText: 'On fire! Makin panas, makin besar bakarnya. Api musuh yang tumbang menjalar ke musuh terdekat.',
+    name: 'Bintang Basket', text: 'Angkuh tapi jago. Pukulannya membakar, 3 block tiap giliran.',
+    ball: 'Bola Basket', ballText: 'Makin panas, makin membakar. Apinya menjalar saat musuh tumbang. Pemadam cuma menghapus separuh panasnya.',
     skill: 'dunk',
-    stats: { maxHP: 105, damage: 13, burn: 6, ember: 1, spread: .5 },
+    stats: { maxHP: 115, damage: 14, block: 3, burn: 7, ember: 2, spread: .7 },
   },
 };
 
@@ -68,7 +68,7 @@ const SKILLS = {
   break: { name: 'Main Ganda', art: 'bolatenis', text: 'Setiap bola pecah menjadi dua.', use(run, fight, k) {
     fight.balls = fight.balls.flatMap(b => {
       const a = Math.atan2(b.vy, b.vx);
-      return [-.35, .35].map(t => ({ ...b, power: b.power * .75 * (.8 + k * .2), vx: Math.cos(a + t) * SPEED, vy: Math.sin(a + t) * SPEED }));
+      return [-.35, .35].map((t, i) => ({ ...b, ...(i ? { n: b.n || 1, caught: true } : {}), /* salinan tidak memberi block atau memulihkan HP lagi */ power: b.power * .75 * (.8 + k * .2), vx: Math.cos(a + t) * SPEED, vy: Math.sin(a + t) * SPEED }));
     }).slice(0, 20);
   } },
   dunk: { name: 'Slam Dunk', art: 'ring', text: 'Setiap bola menghantam dan menyemburkan api ke sekitarnya.', use(run, fight, k) {
@@ -145,7 +145,7 @@ const BOONS = [
   // Khusus satu pemain: memperkuat sifat bolanya.
   { cls: 'sueb', name: 'Bola Berat', tag: 'serang', art: 'bolafutsal', vals: [.2, .3, .5, .8], text: n => `Dorongan lebih jauh, benturan +${pct(n)} damage`, apply: (r, n) => { r.push += Math.round(n * 16); r.slam += n; } },
   { cls: 'sueb', name: 'Umpan Dinding', tag: 'tahan', art: 'gawangkecil', vals: [1, 2, 3, 5], text: n => `Setiap benturan memberi +${n} block`, apply: (r, n) => r.guard += n },
-  { cls: 'yono', name: 'Senar Baru', tag: 'serang', art: 'raket', vals: [.2, .35, .55, .85], text: n => `Smash memukul ${pct(n)} lebih keras`, apply: (r, n) => r.smash += n },
+  { cls: 'yono', name: 'Senar Baru', tag: 'serang', art: 'raket', vals: [.15, .25, .4, .65], text: n => `Smash memukul ${pct(n)} lebih keras`, apply: (r, n) => r.smash += n },
   { cls: 'yono', name: 'Backspin', tag: 'bola', art: 'bolatenis', vals: [0, 1, 2, 0], text: n => `Smash mengembalikan 1 jatah pantulan, ${n} kali per bola`, ok: r => !r.refund, apply: (r, n) => r.refund += n },
   { cls: 'tikno', name: 'Tangan Panas', tag: 'serang', art: 'bolabasket', vals: [1, 0, 2, 3], text: n => `Setiap panas bola menambah +${n} bakar lagi`, apply: (r, n) => r.ember += n },
   { cls: 'tikno', name: 'Fast Break', tag: 'serang', art: 'sepatuhi', vals: [.3, .5, .8, 1.3], text: n => `Api yang menjalar +${pct(n)}`, apply: (r, n) => r.spread += n },
@@ -740,7 +740,7 @@ function strike(run, fight, b, e) {
   }
   e.burn += burnOf(run, fight, b); e.poison += run.poison;
   if (e.kind === 'belut') { b.left = Math.max(0, b.left - 2); fight.events.push({ t: 'zap', x: b.x, y: b.y }); }
-  if (e.kind === 'pemadam' && b.heat) { b.heat = 0; fight.events.push({ t: 'douse', x: b.x, y: b.y }); }
+  if (e.kind === 'pemadam' && b.heat) { b.heat = run.ember ? b.heat >> 1 : 0; fight.events.push({ t: 'douse', x: b.x, y: b.y }); }
   if (!e.immune && !e.frozen && Math.random() < run.freeze * (e.boss ? .4 : 1)) { e.frozen = true; fight.events.push({ t: 'freeze', x: e.x, y: e.y }); }
 }
 
