@@ -5,9 +5,9 @@
 
 const HERO_NAMES = { sueb: 'King Sueb', yono: 'Pak Yono', tikno: 'Tikno' };
 const NAMES = { radio: 'Naya', tari: 'Bu Tari', ujang: 'Ujang', broto: 'Bu Broto', bram: 'Om Bram', gina: 'Ses Gina', deni: 'Coach Deni', motor: 'Ketua Geng Motor', juragan: 'Juragan Kota', ratu: 'Ratu Diskon', ekskavator: 'Mecha Keruk', buaya: 'Buaya Kolong', kapten: 'Kapten Kontainer', kereta: 'Kereta Terakhir', inti: 'Inti' };
-const ROLES = { radio: 'Penyiar Radio Kota', tari: 'Pemilik warung', ujang: 'Kurir paket', broto: 'Ibu kos', bram: 'Rentenir', gina: 'Penjual kartu', deni: 'Pelatih jurus', motor: 'Bos Gang Sempit', juragan: 'Bos Pasar Malam', ratu: 'Bos Mal Kosong', ekskavator: 'Bos Atap Kota', buaya: 'Bos Kolong Kota', kapten: 'Bos Pelabuhan Lama', kereta: 'Bos Stasiun', inti: 'Mesin pengatur kota' };
+const ROLES = { radio: 'Penyiar Radio Kota', tari: 'Pemilik warung', ujang: 'Kurir paket', broto: 'Penjaga kemah', bram: 'Rentenir', gina: 'Penjual kartu', deni: 'Pelatih jurus', motor: 'Bos Gang Sempit', juragan: 'Bos Pasar Malam', ratu: 'Bos Mal Kosong', ekskavator: 'Bos Atap Kota', buaya: 'Bos Kolong Kota', kapten: 'Bos Pelabuhan Lama', kereta: 'Bos Stasiun', inti: 'Mesin pengatur kota' };
 
-// Prolog, diputar sekali sebelum permainan pertama. `scene` = gambar di CUTS (pixel.js).
+// Prolog, diputar sekali sebelum permainan pertama. `scene` = ilustrasi di PLATES (scenes.js).
 const PROLOGUE = [
   { scene: 'kota', lines: [['radio', 'Halo-halo, masih sama Naya di sini. Dan masih jam 23.59. Iya, udah tiga hari jamnya nggak gerak.'], ['radio', 'Enaknya, nggak ada yang telat masuk kerja. Nggak enaknya, nggak ada yang bisa pulang juga.']] },
   { scene: 'inti', lines: [['radio', 'Biang keroknya si Inti, mesin yang ngatur kota. Semua yang jalannya lurus bisa dia tebak. Mobil, kereta, sampai kaki kita.'], ['inti', 'Semua sudah kuhitung. Jadi buat apa ada besok?']] },
@@ -26,7 +26,7 @@ const INTRO = {
 const HUB = [
   [['tari', 'Eh, eh, minum dulu! Kotanya nggak ke mana-mana, paling geser dikit.'], ['hero', { sueb: 'Teh anget?! BU TARI! Ini teh terenak sepanjang sejarah UMAT MANUSIA!', yono: 'Kopi aja, Bu. Tau kopi apa yang paling pahit? Kopi... kir sendiri.', tikno: 'Air mineral. Yang dingin. Botolnya jangan penyok.' }]],
   [['ujang', 'Bos, aku dapet paket buat "Penghuni Jam Enam Pagi". Alamatnya di mana, coba?'], ['hero', { sueb: 'Simpan, Jang! Itu pasti piala buatku. PASTI!', yono: 'Sabar, Jang. Paket itu kayak jodoh. Alamatnya nyusul.', tikno: 'Kasih aku aja. Semua yang bagus-bagus biasanya emang buat aku.' }]],
-  [['broto', 'Kamar tiga itu belum bayar! Alesannya apa, coba? Tanggalnya belum ganti, katanya!'], ['hero', { sueb: 'SUNGGUH TERLALU! ...Bu, aku kamar berapa, ya?', yono: 'Sabar, Bu Broto. Marah itu kayak sewa kos. Kalau numpuk, berat sendiri.', tikno: 'Makanya jangan nerima penghuni yang biasa-biasa aja.' }]],
+  [['broto', 'Tenda tiga itu belum bayar sewa! Alesannya apa, coba? Tanggalnya belum ganti, katanya!'], ['hero', { sueb: 'SUNGGUH TERLALU! ...Bu, aku tenda berapa, ya?', yono: 'Sabar, Bu Broto. Marah itu kayak ransel. Kalau diisi terus, berat sendiri.', tikno: 'Makanya jangan nerima penghuni yang biasa-biasa aja.' }]],
   [['radio', 'Seru, nih! Orang-orang mulai pada mantulin bola dari jendela rumahnya.'], ['hero', { sueb: 'Rakyatku... mereka meniruku. Aku... aku terharu! Tisu! Mana tisu?!', yono: 'Bagus. Bola yang dipantulin baliknya ke kita juga. Sama kayak kebaikan.', tikno: 'Niru aku, ya? Wajar. Tapi gayanya pasti masih jauh.' }]],
   [['gina', 'Kartuku baru banget kukocok, say. Yang emas ngumpet lagi, pemalu dia.'], ['hero', { sueb: 'Emas ketemu emas! Dia pasti langsung muncul begitu liat aku, Ses!', yono: 'Emas mah nggak usah dicari, Ses. Bapak aja dipanggil "Mas" udah seneng.', tikno: 'Bilangin ke yang emas, aku udah dateng. Nggak usah grogi.' }]],
   [['deni', 'Ayo, pemanasan! Cedera di malam yang ngulang terus itu nyebelin. Sembuhnya ikut ngulang!'], ['hero', { sueb: 'SATU! DUA! TI... aduh, pinggangku! Nggak, nggak apa-apa! RAJA KUAT!', yono: 'Pelan-pelan, Coach. Umur segini, yang bunyi bukan peluit, tapi lutut.', tikno: 'Pemanasan itu buat yang kurang jago, Coach.' }]],
@@ -52,7 +52,7 @@ const GREET = {
   deni: { first: 'Nah, ini dia! Aku Deni, pelatih jurus. Mau jurusmu makin nendang, atau mau belajar jurus lain? Bisa dua-duanya!', again: 'Balik lagi, kan! Gimana, mau dipoles atau ganti gaya sekalian?', cta: 'Latih jurus' },
   tari: { first: 'Lho, ketemu di sini! Warungku suka pindah sendiri, bingung aku juga. Duduk, makan dulu. Ada barang titipan orang juga, tuh.', again: 'Ya ampun, kok makin kurus? Sini, sini, makan dulu.', cta: 'Belanja' },
   ujang: { first: 'Bos, tolongin dong. Paketku numpuk, alamatnya kosong semua. Ambil satu deh, sisanya kubalikin ke gudang.', again: 'Nyasar lagi aku, Bos. Paketnya juga. Nih, pilih satu.', cta: 'Buka paket' },
-  broto: { first: 'Kamar kosong ada satu. Mau tidur boleh, mau latihan boleh. Tapi pilih salah satu, ya! Yang sebelah suka ngomel.', again: 'Kamar yang kemarin, kan? Eh... kemarin yang mana, ya?', cta: 'Masuk kamar' },
+  broto: { first: 'Tenda kosong ada satu. Mau tidur boleh, mau latihan boleh. Tapi pilih salah satu, ya! Tenda sebelah suka ngomel.', again: 'Tenda yang kemarin, kan? Eh... kemarin yang mana, ya?', cta: 'Masuk kemah' },
   bram: { first: 'Halo, calon orang kuat. Om kasih barang bagus sekarang, bayarnya pakai HP maksimum. Seumur hidup. Murah, kan?', again: 'Nah, ketagihan, kan? Bunganya masih sama, kok. Om orangnya setia.', cta: 'Dengar tawarannya' },
 };
 
@@ -85,9 +85,9 @@ const REACT = {
     pass: 'Yah... ya udah deh, kuangkut lagi semuanya.',
   },
   broto: {
-    tidur: [['broto', 'Enak tidurnya? Ngoroknya kedengeran sampai bawah, lho.'], ['hero', { sueb: 'Itu bukan ngorok, Bu! Itu AUMAN! Auman sang raja!', yono: 'Maaf, Bu Broto. Itu bukan ngorok, itu mode getar.', tikno: 'Aku nggak ngorok. Itu suara kamarnya yang kagum.' }]],
-    latihan: [['broto', 'Dung, dung, dung! Lantai saya itu, bukan lapangan!'], ['hero', { sueb: 'Maaf, Bu! Kakiku terlalu BERSEMANGAT! Ia punya nyawa sendiri!', yono: 'Maaf, Bu. Tembok kosnya bagus, pengembaliannya lebih rapi dari lawan saya.', tikno: 'Harusnya Ibu pasang plakat: Tikno pernah latihan di sini.' }]],
-    pass: 'Nggak jadi nginep? Ya udah, kamarnya saya kunci lagi.',
+    tidur: [['broto', 'Enak tidurnya? Ngorokmu sampai bikin tenda sebelah goyang, lho.'], ['hero', { sueb: 'Itu bukan ngorok, Bu! Itu AUMAN! Auman sang raja!', yono: 'Maaf, Bu Broto. Itu bukan ngorok, itu mode getar.', tikno: 'Aku nggak ngorok. Itu suara tendanya yang kagum.' }]],
+    latihan: [['broto', 'Dung, dung, dung! Pasak tenda saya copot semua, tuh!'], ['hero', { sueb: 'Maaf, Bu! Kakiku terlalu BERSEMANGAT! Ia punya nyawa sendiri!', yono: 'Maaf, Bu. Pohonnya bagus, pengembaliannya lebih rapi dari lawan saya.', tikno: 'Harusnya Ibu pasang plakat: Tikno pernah latihan di sini.' }]],
+    pass: 'Nggak jadi nginep? Ya udah, tendanya saya lipat lagi.',
   },
   bram: {
     take: [['bram', 'Senang berbisnis denganmu. Bunganya udah Om potong, ya. Kerasa, kan?'], ['hero', { sueb: 'ADUH! Jiwaku! Separuh jiwaku PERGI, Om!', yono: 'Kerasa, Om. Bunga apa yang nggak wangi? Ya bunga Om ini.', tikno: 'Segitu doang? HP-ku masih kebanyakan, kok.' }]],
@@ -119,6 +119,37 @@ const BOSS_TALK = {
   kapten: { first: 'Ahoy! Kapalku berangkat kalau air pasang. Sudah tiga hari kutunggu. Kau bawa ombak, Nak?', again: 'Ahoy! Masih surut. Masih di sini. Masih kesal!', sueb: 'KAPTEN! Izinkan aku berdiri di ujung kapal sambil merentangkan TANGAN!', yono: 'Sabar, Kapten. Pelaut paling jago juga nunggu angin. Bapak aja nunggu nasi mateng.', tikno: 'Nggak bawa ombak. Tapi kalau mau dibikin terombang-ambing, aku bisa.' },
   kereta: { first: 'Perhatian, perhatian. Kereta ini tidak berhenti di hari esok. Saya juga capek, sebenarnya.', again: 'Perhatian. Masih belum berhenti. Maaf, ya. Maaf banget.', sueb: 'Oh, Pak Masinis... ceritamu SEDIH SEKALI! Huaaa! Sini, aku selamatkan!', yono: 'Istirahat, Pak. Kereta aja butuh stasiun, masa orang nggak butuh duduk.', tikno: 'Semua kereta berhenti kalau aku yang mau naik.' },
   inti: { first: 'Kok bisa sampai sini? Peluangmu cuma 0,3 persen. Sebentar, kuhitung lagi.', again: 'Kamu mantul lagi. Jujur, aku masih tidak paham kenapa itu berhasil.', sueb: 'Hitung INI! Detak jantung seorang RAJA! Dug! Dug! DUG!', yono: 'Nak, nggak semua harus dihitung. Cucu Bapak aja Bapak lupa jumlahnya.', tikno: 'Nol koma tiga persen? Itu peluangmu menang lawan aku.' },
+};
+
+// Pengenalan musuh, tampil sekali saat pertama bertemu: [kemampuannya, cara melawannya].
+// Anak Geng dan Celengan tidak punya kemampuan khusus, jadi tidak dikenalkan.
+const FOE_INTRO = {
+  drone: ['Terbang ke tempat lain setiap giliran.', 'Jangan bidik tempat lamanya. Bidik ulang tiap giliran.'],
+  bom: ['Meledak setelah tiga giliran dan melukaimu.', 'Pukul duluan. Ledakannya malah kena musuh di dekatnya.'],
+  tameng: ['Tamengnya menahan 70% pukulan dari bawah.', 'Pantulkan bola supaya kena dari atas atau samping.'],
+  robot: ['Bajanya menahan 70% damage dari bola yang belum panas.', 'Pantulkan bola di dinding sampai panas 3, baru pukul.'],
+  teknisi: ['Memulihkan HP semua temannya setiap giliran.', 'Kalahkan dia paling dulu.'],
+  ninja: ['Menghilang dan tembus bola setiap giliran kedua.', 'Pukul saat kelihatan. Kalau temannya habis, dia tidak bisa menghilang.'],
+  manekin: ['Pukulan pertama tiap giliran hampir tidak terasa.', 'Pukul dua kali atau lebih dalam satu tembakan.'],
+  satpam: ['Semua musuh di dalam lingkarannya hanya menerima separuh damage.', 'Kalahkan dia dulu, atau pukul musuh di luar lingkaran.'],
+  kardus: ['Saat tumbang, pecah menjadi dua Robot Mini.', 'Simpan sisa pantulan untuk dua robot kecilnya.'],
+  pemadam: ['Setiap pukulan padanya mendinginkan bola sampai panas 0.', 'Pukul musuh lain dulu, sisakan dia untuk terakhir.'],
+  tikus: ['Setiap giliran ketiga memanggil satu tikus lagi, sampai ada empat.', 'Habisi cepat sebelum jadi ramai.'],
+  belut: ['Menyetrum bola: tiap pukulan memakan 2 jatah pantulan tambahan.', 'Pukul musuh lain dulu, atau pakai bola yang pantulannya masih banyak.'],
+  kepiting: ['Capitnya menahan 70% pukulan dari samping.', 'Pukul lurus dari bawah, atau pantulkan dari atas.'],
+  camar: ['Mencuri satu barang di arena tiap akhir giliran, lalu pulih.', 'Ambil barangnya duluan dengan bolamu.'],
+  magnet: ['Membelokkan bola yang lewat di dekatnya.', 'Percaya garis bidik. Beloknya sudah dihitung di situ.'],
+  dj: ['Menaikkan serangan semua temannya setiap giliran.', 'Kalahkan dia paling dulu.'],
+  sniper: ['Satu giliran membidik, giliran berikutnya menembak sangat keras.', 'Tumbangkan selagi membidik, atau siapkan block.'],
+  mini: ['Kecil dan lemah, tapi datangnya bergerombol.', 'Satu bola panas bisa menyapu semuanya.'],
+  motor: ['Ngebut pindah tempat tiap giliran dan memanggil anak geng tiap dua giliran.', 'Lihat posisinya dulu tiap giliran, baru bidik.'],
+  juragan: ['Menahan 70% damage selama anak buahnya masih ada, dan memalak 4 koin tiap giliran.', 'Habisi anak buahnya dulu, baru dia.'],
+  ratu: ['Pukulan pertama tiap giliran didiskon 60%. Makin sering dipukul, makin mempan.', 'Cari sudut yang membuat bola memukulnya berkali-kali.'],
+  ekskavator: ['Tiap giliran ketiga menghantam sangat keras dan merobohkan satu dinding.', 'Kumpulkan block sebelum giliran ketiga.'],
+  buaya: ['Menyelam tiap giliran kedua, lalu muncul dengan gigitan keras.', 'Habisi tikusnya. Tanpa anak buah, dia tidak bisa menyelam.'],
+  kapten: ['Menjatuhkan peti tiap giliran. Tiap peti menambah 25% serangannya.', 'Pecahkan petinya dengan dua pantulan.'],
+  kereta: ['Semua dinding bertukar sisi setiap giliran.', 'Titik-titik putih menunjukkan letak dinding giliran berikutnya.'],
+  inti: ['Menyala jingga: cuma bola panas 4 ke atas yang mempan. Biru: cuma yang di bawah 4.', 'Lihat warnanya dulu, baru tentukan banyaknya pantulan.'],
 };
 
 // Balon suara bos di tengah pertarungan. Pendek dan ASCII saja, karena ditulis dengan font pixel.
@@ -179,4 +210,4 @@ const DEATH = {
   tikno: 'Tikno bilang dia nggak kalah, cuma ngasih kesempatan. Bu Tari ngangguk aja.',
 };
 
-if (typeof module !== 'undefined') module.exports = { NAMES, ROLES, HERO_NAMES, PROLOGUE, INTRO, HUB, TRAVEL, GREET, REACT, RADIO, BOSS_TALK, BOSS_BARK, BOSS_END, FALL_HELP, FALL_HERO, CHAPTERS, AFTER, DEATH };
+if (typeof module !== 'undefined') module.exports = { NAMES, ROLES, HERO_NAMES, PROLOGUE, INTRO, HUB, TRAVEL, GREET, REACT, RADIO, FOE_INTRO, BOSS_TALK, BOSS_BARK, BOSS_END, FALL_HELP, FALL_HERO, CHAPTERS, AFTER, DEATH };

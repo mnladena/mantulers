@@ -64,6 +64,7 @@ for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(typ
 document.addEventListener('visibilitychange', () => { if (audio) document.hidden ? audio.suspend() : audio.resume(); });
 // Lagu mengikuti tempat: menu, adegan, warung, bos, atau babak yang sedang dijalani.
 function chooseTrack() {
+  if (cut && cut.boss) return 'boss';
   if (cut) return cut.scene === 'markas' || cut.scene === 'warung' ? 'warung' : 'cerita';
   if (!run || !fight || demo) return 'menu';
   if (!isFight(run.room)) return 'warung';
@@ -294,7 +295,11 @@ const STALLS = {
   cards(x, y) { box(x - 40, y - 4, 80, 34, '#3f3470'); box(x - 38, y - 2, 76, 30, '#5a4a94'); for (let i = 0; i < 5; i++) { const c = ['#8d97a8', '#8d97a8', '#5f93bd', '#9a78c2', '#dfb04e'][i], cx = x - 34 + i * 14, cy = y + 3 - (i === (fight.tick >> 5) % 5 ? 2 : 0); box(cx, cy, 12, 17, INK); box(cx + 1, cy + 1, 10, 15, CREAM); box(cx + 2, cy + 2, 8, 8, c); } },
   coach(x, y) { for (const d of [-30, -14, 2]) { box(x + d, y + 16, 9, 3, '#b55f3a'); box(x + d + 2, y + 9, 5, 7, '#d9774a'); box(x + d + 2, y + 12, 5, 2, CREAM); } box(x + 24, y - 34, 3, 62, '#6b4a34'); box(x + 18, y - 34, 18, 3, '#6b4a34'); box(x + 30, y - 28 + Math.round(Math.sin(fight.tick * .05)), 12, 30, INK); box(x + 31, y - 27 + Math.round(Math.sin(fight.tick * .05)), 10, 28, '#b0564c'); },
   treasure(x, y) { for (const [dx, dy] of [[-36, 8], [-20, 10], [-28, -5], [18, 9]]) g.drawImage(prop('peti').image, x + dx, y + dy); },
-  rest(x, y) { g.drawImage(artSprite('tidur').image, x - 42, y - 4, 42, 42); box(x + 18, y - 26, 24, 44, INK); box(x + 19, y - 25, 22, 42, '#5f86ad'); box(x + 36, y - 4, 2, 3, GOLD); },
+  rest(x, y) { // tenda dan api unggun
+    const t = fight.tick; g.globalAlpha = .3; box(x + 16, y + 17, 56, 4, INK); g.globalAlpha = 1; g.drawImage(tentSprite().image, x + 12, y - 26); glow(x - 24, y + 12, 24, '#80401a', .28 + Math.sin(t * .15) * .05);
+    for (let i = 0; i < 5; i++) { const n = [4, 7, 10, 7, 4][i] + Math.round(Math.sin(t * .22 + i * 1.9) * 2); box(x - 32 + i * 3, y + 14 - n, 4, n, '#e0703f'); box(x - 31 + i * 3, y + 14 - (n >> 1), 2, n >> 1, '#f3dc9a'); } g.drawImage(logSprite().image, x - 36, y + 9);
+    for (let i = 0; i < 3; i++) { const k = (t * .6 + i * 14) % 42; box(x - 25 + Math.round(Math.sin(k * .2 + i) * 4), y + 4 - k, 1, 1, k < 26 ? '#f0c050' : '#a85148'); }
+  },
   loan(x, y) { table(x, y, '#5a4a6e'); for (let i = 0; i < 4; i++) box(x - 28 + i * 9, y + 1 - i % 2 * 3, 7, 5 + i % 2 * 3, i % 2 ? '#dfb04e' : '#c9983e'); box(x + 14, y - 4, 14, 10, '#7a5238'); },
   event() {},
 };
@@ -338,9 +343,9 @@ function drawHand() {
   g.globalAlpha = .5; hoop(110, 148, 8, BONE, 1, 6); for (let i = 0; i < go * 6; i++) box(Math.round(110 + i * 1.6), 150 + i * 9, 2, 2, BONE); g.globalAlpha = 1; g.drawImage(handSprite().image, Math.round(x - 7), Math.round(y));
 }
 function drawCut() {
-  g.globalAlpha = 1; CUTS[cut.scene](g, cut.t, run ? run.cls : 'sueb');
-  if (cut.title) { g.globalAlpha = Math.min(1, cut.t / 20); box(0, 16, VW, cut.note ? 33 : 26, INK); text(cut.title.toUpperCase(), 110, cut.note ? 26 : 29, GOLD); if (cut.note) text(cut.note, 110, 39, '#d5d9e2'); g.globalAlpha = 1; }
-  const open = Math.min(1, cut.t / 16); if (open < 1) { const bar = Math.round((1 - open) * VH / 2); box(0, 0, VW, bar, INK); box(0, VH - bar, VW, bar, INK); }
+  const image = cutPage(cut), size = Math.max(1, Math.round(canvas.clientWidth * (devicePixelRatio || 1) / CW));
+  if (canvas.width !== CW * size) { canvas.width = CW * size; canvas.height = CH * size; }
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
 }
 
 // Pola bola mengikuti pemain, garis tepinya mengikuti panas.
@@ -505,10 +510,11 @@ function drawStatus() {
 }
 
 function draw() {
+  if (cut) return drawCut();
   const size = Math.max(1, Math.min(6, Math.ceil(canvas.clientWidth * (devicePixelRatio || 1) / VW))), { scene } = theme();
   if (canvas.width !== VW * size) { canvas.width = VW * size; canvas.height = VH * size; }
-  if (cut) drawCut(); else g.drawImage(floorImage(scene), 0, 0);
-  if (fight && !cut) {
+  g.drawImage(floorImage(scene), 0, 0);
+  if (fight) {
     g.drawImage(decals, 0, 0); drawAmbient(scene); drawDoors(); drawCalm(); drawPortals(); drawWalls(); drawItems();
     fight.enemies.map((e, i) => [e, i]).sort((a, b) => a[0].y - b[0].y).forEach(([e, i]) => drawFoe(e, i));
     const shot = canAim() ? aim() : null; drawHero(shot); drawLauncher(shot);
@@ -525,7 +531,7 @@ function draw() {
     if (redFlash > 0) { g.globalAlpha = redFlash * .22; for (let i = 0; i < 5; i++) { const d = i * 5; box(0, 0, VW, 22 - d, RED); box(0, VH - 22 + d, VW, 22 - d, RED); box(0, 0, 22 - d, VH, RED); box(VW - 22 + d, 0, 22 - d, VH, RED); } g.globalAlpha = 1; }
     if (whiteFlash > 0) { g.globalAlpha = whiteFlash * .6; box(0, 0, VW, VH, BONE); g.globalAlpha = 1; }
   }
-  if (iris > 0 && !cut) { // tirai lingkaran saat berpindah ruangan
+  if (iris > 0) { // tirai lingkaran saat berpindah ruangan
     const r = Math.round((1 - iris) ** 1.5 * 230), cx = px(HERO.x), cy = fight && fight.phase === 'leave' ? 24 : 290;
     for (let y = 0; y < VH; y++) { const d = y - cy, half = Math.abs(d) < r ? Math.floor(Math.sqrt(r * r - d * d)) : -1, x = fight && fight.phase === 'leave' ? px(fight.doors[fight.chosen].x) : cx; if (half < 0) box(0, y, VW, 1, INK); else { box(0, y, x - half, 1, INK); box(x + half, y, VW, 1, INK); } }
   }
@@ -655,17 +661,18 @@ function playDemo() {
   if (fight.phase === 'aim' && !swing && fight.tick % 50 === 49) { let best = -1.5, top = -1; for (let i = 0; i < 8; i++) { const a = -.3 - Math.random() * 2.5, s = preview(run, fight, a).hits.reduce((n, p) => n + p.dmg, 0); if (s > top) { top = s; best = a; } } launch(best, .6 + Math.random() * .4); }
   if (fight.phase === 'flight' && fight.elapsed === 45) useSkill(run, fight);
 }
+const logo = newCanvas(LOGO_W, LOGO_H); logo.className = 'art'; logo.setAttribute('aria-hidden', 'true');
 function titleScreen() {
   stopDemo(); const saved = savedRun(), best = store.get('best'), bolts = store.get('bolts') || 0, levels = store.get('talents') || {};
   startDemo();
   const ready = Object.keys(TALENTS).some(id => (levels[id] || 0) < TALENTS[id].max && talentCost(id, levels[id] || 0) <= bolts);
   const small = (icon, label, act, dot) => h('button', { className: 'mini' + (dot ? ' dot' : ''), onclick: act }, art(iconSprite(icon, '#f5f3ea').image, 2), h('span', {}, label, dot ? h('span', { className: 'sr' }, ', peningkatan tersedia') : ''));
   show(
-    h('div', { className: 'logo' }, art(textImage('MANTULERS', GOLD, 2, INK), 2.5), h('h1', { className: 'sr' }, 'Mantulers')),
-    h('p', { className: 'tagline' }, 'Kota berhenti di 23.59. Pantulkan bola sampai pagi.'), gap(),
+    h('div', { className: 'logo' }, logo, h('h1', { className: 'sr' }, 'Mantulers')),
+    h('p', { className: 'tagline' }, 'Pantulkan bola sampai pagi!'), gap(),
     best ? h('p', { className: 'tagline' }, `Rekor: ruangan ${best.floor}, ${best.score} poin`) : [],
     saved ? [h('p', { className: 'tagline' }, `${HERO_NAMES[saved.cls]} menunggu di ruangan ${saved.floor}`), big('Lanjutkan', () => { stopDemo(); run = saved; startRoom(); }), go('Main baru', play, true)] : big('Main', play),
-    h('nav', { className: 'minis', ariaLabel: 'Menu' }, small('rest', 'Markas', baseScreen, ready), small('cards', 'Catatan', notesScreen), small('event', 'Cara main', guideScreen), small('gear', 'Setelan', settingsScreen)),
+    h('nav', { className: 'minis', ariaLabel: 'Menu' }, small('home', 'Markas', baseScreen, ready), small('cards', 'Catatan', notesScreen), small('event', 'Cara main', guideScreen), small('gear', 'Setelan', settingsScreen)),
   );
   panel.classList.add('home'); document.body.classList.add('menu');
 }
@@ -677,10 +684,13 @@ function prologue(done) {
   next();
 }
 // Adegan layar penuh dengan dialog di bawahnya. `skip` melewati seluruh rangkaian.
-function playCut(scene, title, lines, done, skip = done, note = '') {
-  cut = { scene, title, note, t: 0 }; panel.hidden = true; $('#exits').hidden = true; document.body.classList.toggle('menu', !run || !fight); tip.textContent = '';
-  talk(lines, () => { cut = null; done(); }, [], () => { cut = null; skip(); });
+function playCut(scene, title, lines, done, skip = done, note = '', panels = null) {
+  cut = { scene, title, note, t: 0, lineAt: [], boss: !!panels, panels: panels || (title ? panelsFor(scene, lines, run ? run.cls : 'sueb') : (STORYBOARD[scene] || (() => panelsFor(scene, lines, run ? run.cls : 'sueb')))()) }; document.body.classList.add('cut'); panel.hidden = true; $('#exits').hidden = true; document.body.classList.toggle('menu', !run || !fight); tip.textContent = '';
+  const end = act => () => { cut = null; document.body.classList.remove('cut'); act(); };
+  talk(lines, end(done), [], end(skip));
 }
+// Adegan bos: datang, kalah, atau menang melawan pemain.
+const bossCut = (kind, part, lines, done) => playCut('bos', { datang: NAMES[kind], kalah: `${NAMES[kind]} kalah`, menang: 'Kamu tumbang' }[part], lines, done, done, part === 'menang' ? `oleh ${NAMES[kind]}` : ROLES[kind], bossPanels(kind, part, run.cls));
 // Obrolan di warung, lalu latihan kalau ini pertama kali.
 function depart(cls) {
   run = newRun(cls, store.get('talents') || {}); fight = null;
@@ -709,7 +719,7 @@ function settingsScreen() {
   stopDemo();
   const slide = (label, key) => h('label', { className: 'slide' }, label, h('input', { type: 'range', min: 0, max: 10, value: volume[key], oninput: e => { volume[key] = +e.target.value; store.set('vol', volume); setVolumes(); if (key === 'sfx') tone(520, .12); } }));
   const buzzBox = h('input', { type: 'checkbox', checked: store.get('buzz') !== false, onchange: e => { store.set('buzz', e.target.checked); buzz(20); } });
-  let sure = false; const wipe = go('Hapus semua data', () => { if (!sure) { sure = true; wipe.textContent = 'Yakin? Semua kemajuan hilang'; return; } for (const k of ['run', 'best', 'bolts', 'talents', 'chapter', 'seen', 'met', 'aimed', 'tutor', 'prologue', 'departs', 'cls', 'falls']) store.set(k, null); titleScreen(); }, true);
+  let sure = false; const wipe = go('Hapus semua data', () => { if (!sure) { sure = true; wipe.textContent = 'Yakin? Semua kemajuan hilang'; return; } for (const k of ['run', 'best', 'bolts', 'talents', 'chapter', 'seen', 'known', 'met', 'aimed', 'tutor', 'prologue', 'departs', 'cls', 'falls']) store.set(k, null); titleScreen(); }, true);
   show(heading('Setelan', 'Disimpan di perangkat ini.'), h('div', { className: 'sheet' }, slide('Musik', 'music'), slide('Efek suara', 'sfx'), h('label', { className: 'slide' }, 'Getar', buzzBox)), go('Putar ulang prolog', () => prologue(titleScreen), true), wipe, gap(), go('Kembali', titleScreen));
 }
 
@@ -749,8 +759,8 @@ function endTutorial() {
 // Sesudah bos, satu-satunya pintu adalah jalan keluar menuju tempat berikutnya.
 const doorLook = type => placeDone(run) ? 'exit' : type;
 const exitHint = () => `Dari ${theme().name}` + (actOf(run) + 1 < PLACES.length ? ` ke ${PLACES[actOf(run) + 1].name}` : '. Semoga sudah pagi');
-const ROOM_NAME = { exit: 'KELUAR', fight: 'LAWAN', elite: 'PREMAN', shop: 'WARUNG', treasure: 'PAKET', rest: 'KOS', boss: 'BOS', loan: 'RENTENIR', event: 'KEJADIAN', cards: 'KARTU', coach: 'PELATIH', bonus: 'GUDANG' };
-const ROOM_HINT = { fight: 'Pengalaman dan koin', elite: 'Lawan berat, hadiah barang unik', shop: 'Makanan dan barang titipan', treasure: 'Ambil satu barang unik', rest: 'Tidur atau latihan', boss: 'Penjaga tempat ini', loan: 'Barang unik, dibayar HP maksimum', event: 'Cerita dengan dua pilihan', cards: 'Beli kartu sampai Legenda', coach: 'Kuatkan atau ganti jurus', bonus: 'Pecahkan celengan, tanpa serangan' };
+const ROOM_NAME = { exit: 'KELUAR', fight: 'LAWAN', elite: 'PREMAN', shop: 'WARUNG', treasure: 'PAKET', rest: 'KEMAH', boss: 'BOS', loan: 'RENTENIR', event: 'KEJADIAN', cards: 'KARTU', coach: 'PELATIH', bonus: 'GUDANG' };
+const ROOM_HINT = { fight: 'Pengalaman dan koin', elite: 'Lawan berat, hadiah barang unik', shop: 'Makanan dan barang titipan', treasure: 'Ambil satu barang unik', rest: 'Tidur di tenda atau latihan', boss: 'Penjaga tempat ini', loan: 'Barang unik, dibayar HP maksimum', event: 'Cerita dengan dua pilihan', cards: 'Beli kartu sampai Legenda', coach: 'Kuatkan atau ganti jurus', bonus: 'Pecahkan celengan, tanpa serangan' };
 const ROOM_NPC = { shop: 'tari', treasure: 'ujang', rest: 'broto', loan: 'bram', cards: 'gina', coach: 'deni' };
 let chat = { text: '', bought: false }; // ucapan terakhir tokoh di layar dagangannya
 let roomPanel = null, calmEvent = null; // layar tokoh di ruangan tenang, dan kejadian yang sedang terjadi
@@ -772,16 +782,26 @@ function openRoom(act, loop, first) {
   const lines = [];
   if (first && loop) lines.push(['radio', RADIO[act][Math.min(loop - 1, 1)]]);
   if (first && act === 0 && NIGHT_RULES[loop]) lines.push(['radio', `Oh iya, ini udah putaran ke-${loop + 1}. ${NIGHT_RULES[loop]}`]);
-  if (run.room === 'boss') { const kind = BOSSES[act], b = BOSS_TALK[kind]; lines.push([kind, loop ? b.again : b.first], ['hero', b[run.cls]]); }
   if (!isFight(run.room)) return talk(lines, openCalm);
-  talk(lines, () => { banner = fight.twist || run.room !== 'fight' ? 130 : 90; if (run.pending) levelUp(resume); });
-  roomTip();
+  const start = () => { panel.hidden = true; meetFoes(() => { resume(); banner = fight.twist || run.room !== 'fight' ? 130 : 90; roomTip(); if (run.pending) levelUp(resume); }); };
+  if (run.room !== 'boss') return talk(lines, start);
+  const kind = BOSSES[act], b = BOSS_TALK[kind]; bossCut(kind, 'datang', [[kind, loop ? b.again : b.first], ['hero', b[run.cls]]], start);
+}
+// Musuh dengan kemampuan unik dikenalkan sekali saja, sebelum pertarungan pertamanya dimulai.
+function meetFoes(done) {
+  const known = store.get('known') || [], fresh = [...new Set([...fight.enemies, ...fight.reserve].map(e => e.kind))].filter(k => FOE_INTRO[k] && !known.includes(k)).sort((a, b) => !!BIG[b] - !!BIG[a]);
+  if (!fresh.length) return done();
+  const page = i => { // satu musuh per layar
+    const k = fresh[i], [skill, counter] = FOE_INTRO[k], last = i === fresh.length - 1, img = foeSprite(k, 0).image;
+    show(heading(BIG[k] ? 'Awas, bos!' : 'Musuh baru!', fresh.length > 1 ? `${i + 1} dari ${fresh.length}. Cuma dijelaskan sekali.` : 'Cuma dijelaskan sekali.'),
+      h('div', { className: 'scene foe' + (BIG[k] ? ' boss' : '') }, art(img, BIG[k] ? 2 : 3)), h('div', { className: 'sheet told' }, h('h3', {}, ENEMIES[k].name), h('p', {}, skill)), h('div', { className: 'sheet counter' }, h('b', {}, 'Cara lawan'), h('p', {}, counter)),
+      gap(), go(last ? 'Siap!' : 'Berikutnya', () => { store.set('known', [...known, ...fresh.slice(0, i + 1)]); last ? done() : page(i + 1); }));
+  };
+  page(0);
 }
 function roomTip() {
-  // Suasana dulu, lalu satu jenis musuh yang belum pernah ditemui; kalau tidak ada, ingatkan jurus.
-  const seen = store.get('seen') || [], fresh = fight.enemies.map(e => e.kind).find(k => !seen.includes(k)), s = SKILLS[run.skill];
+  const s = SKILLS[run.skill]; // suasana dulu; kalau tidak ada, ingatkan jurus
   if (fight.twist) tip.textContent = TWISTS[fight.twist].text;
-  else if (fresh) { store.set('seen', [...seen, fresh]); tip.textContent = `${ENEMIES[fresh].name}: ${ENEMIES[fresh].text}`; }
   else tip.textContent = `${s.name}: ketuk saat bola terbang. ${s.text}`;
 }
 // Menutup layar dan kembali ke arena yang sama.
@@ -806,11 +826,12 @@ function afterFight() {
   if (tutor) return endTutorial();
   if (fight.phase === 'lost') { // bos pamer, atau warga datang menolong, lalu pemain menjawab
     const boss = fight.enemies.find(e => e.boss), n = store.get('falls') || 0, own = FALL_HERO[run.cls]; store.set('falls', n + 1);
-    return talk([boss ? [boss.kind, BOSS_END[boss.kind].win] : FALL_HELP[n % FALL_HELP.length], ['hero', own[n % own.length]]], overScreen);
+    const answer = ['hero', own[n % own.length]];
+    return boss ? bossCut(boss.kind, 'menang', [[boss.kind, BOSS_END[boss.kind].win], answer], overScreen) : talk([FALL_HELP[n % FALL_HELP.length], answer], overScreen);
   }
   const { type } = fight; twistReward(run, fight);
   const healed = type === 'bonus' ? 0 : recover(run, type), gain = `+${fight.earned} koin.${healed ? ` Pulih ${healed} HP.` : ''}`, steps = [];
-  if (type === 'boss') { const kind = theme().boss, end = BOSS_END[kind]; steps.push(done => talk([[kind, end.beaten], ['hero', end[run.cls]]], done)); }
+  if (type === 'boss') { const kind = theme().boss, end = BOSS_END[kind]; steps.push(done => bossCut(kind, 'kalah', [[kind, end.beaten], ['hero', end[run.cls]]], done)); }
   if (type === 'boss') steps.push(done => relicScreen('Bos tumbang', `${gain} HP maksimum +10.`, 3, done));
   if (type === 'elite') steps.push(done => relicScreen('Preman tumbang', gain, 3, done));
   steps.push(done => levelUp(done, gain));
@@ -826,6 +847,8 @@ function chapterLines() {
 
 // ---------- Dialog ----------
 
+// Tokoh yang punya potret close-up memakainya; bos memakai sprite-nya.
+const portraitOf = (who, words) => { const id = who === 'hero' ? run.cls : who; if (!FACES[id] && id !== 'inti') return art(faceOf(who), faceOf(who).width > 40 ? 1 : 2); const c = newCanvas(72, 76), q = c.getContext('2d'); facePanel(id, moodOf(words), { zoom: .94, flip: who !== 'hero' })(q, 72, 76, 0); return art(c, 1); };
 const faceOf = who => who === 'hero' ? heroSprite(run.cls, 0, false).image : who === 'radio' ? artSprite('radio').image : FOES[who] ? foeSprite(who, 0).image : npcSprite(who).image;
 // `choices` = tombol di kalimat terakhir: { label, act }. `skip` = tindakan tombol Lewati.
 function talk(lines, done, choices = [], skip) {
@@ -846,7 +869,7 @@ function talk(lines, done, choices = [], skip) {
   const line = () => {
     const [who] = lines[i], full = words(); shown = calm ? full.length : 0; type();
     name.textContent = who === 'hero' ? HERO_NAMES[run.cls] : NAMES[who]; role.textContent = who === 'hero' ? CLASSES[run.cls].name : ROLES[who];
-    face.replaceChildren(art(faceOf(who), faceOf(who).width > 40 ? 1 : 2)); box.className = who === 'hero' ? 'me' : '';
+    if (cut) cut.lineAt[i] = cut.t; else face.replaceChildren(portraitOf(who, full)); // di adegan, wajahnya sudah ada di panel box.className = who === 'hero' ? 'me' : '';
     clearInterval(timer); if (calm) return reveal();
     let rest = 0;
     timer = setInterval(() => { if (shown >= full.length) { clearInterval(timer); return reveal(); } if (rest-- > 0) return; shown = Math.min(full.length, shown + 2); const said = full.slice(0, shown); type(); rest = /[.!?]\s?$/.test(said) ? 8 : /,\s?$/.test(said) ? 4 : 0; // jeda napas di tanda baca
@@ -902,7 +925,7 @@ const leave = () => go('Kembali ke jalan', () => {
   if (!chat.bought) return passBy(who);
   chat = { text: REACT[who].hi, bought: false }; panel.hidden = true; talk(REACT[who].bye, () => levelUp(resume));
 });
-const chatter = () => h('div', { className: 'chatter', ariaLive: 'polite' }, art(npcSprite(ROOM_NPC[run.room]).image, 2), h('p', {}, chat.text));
+const chatter = () => h('div', { className: 'chatter', ariaLive: 'polite' }, h('i', {}, portraitOf(ROOM_NPC[run.room], chat.text)), h('p', {}, chat.text));
 
 function cardScreen(stock) {
   show(heading('Kartu Ses Gina', `Kamu punya ${run.gold} koin.`), chatter(), gap(),
@@ -917,9 +940,9 @@ function coachScreen(others) {
 }
 function restScreen(done) {
   const n = run.maxHP * .45;
-  show(heading('Kamar kos', '"Nih, kuncinya. Satu aja ya, tidur apa latihan!"'), gap(),
+  show(heading('Kemah Bu Broto', '"Nih, tendanya. Satu aja ya, tidur apa latihan!"'), gap(),
     deal([
-      { name: 'Tidur', text: `Pulih ${Math.round(n)} HP. Sekarang ${run.hp}/${run.maxHP}.`, tag: 'pulih', art: 'tidur', take() { heal(run, n); done('tidur'); } },
+      { name: 'Tidur di tenda', text: `Pulih ${Math.round(n)} HP. Sekarang ${run.hp}/${run.maxHP}.`, tag: 'pulih', art: 'tidur', take() { heal(run, n); done('tidur'); } },
       { name: 'Latihan', text: '+3 damage untuk sisa perjalanan.', tag: 'serang', art: 'latihan', take() { run.damage += 3; done('latihan'); } },
     ]), gap());
 }
@@ -929,11 +952,13 @@ function loanScreen(id, done) {
     id ? deal([{ ...RELICS[id], art: id, unique: true, take() { takeLoan(run, id); redFlash = 1; done('take'); } }]) : [], gap(), go('Tidak, terima kasih', () => done(id ? 'refuse' : 'full'), true));
 }
 function eventScreen(ev, done) {
-  const scene = () => h('div', { className: 'scene' }, art(artSprite(ev.art).image, 4));
-  show(heading(ev.title, ev.text), scene(), gap(),
+  const scene = (k = 4) => h('div', { className: 'scene' }, art(artSprite(ev.art).image, k));
+  const told = text => h('div', { className: 'sheet told' }, h('p', {}, text));
+  show(h('h2', {}, ev.title), scene(), told(ev.text), gap(),
     ev.options.map(o => card(o.label, o.hint, () => {
-      const result = o.take(run); jingle([2, 5, 7], .07);
-      show(heading(ev.title, result), scene(), gap(), go('Lanjut', done));
+      const before = JSON.parse(JSON.stringify(run)), result = o.take(run), list = changes(before, run); jingle([2, 5, 7], .07); refreshHUD();
+      show(h('h2', {}, ev.title), scene(2), told(result), h('h3', { className: 'part' }, 'Hasilnya'),
+        h('ul', { className: 'gains' }, list.length ? list.map((c, i) => { const li = h('li', { className: c.good ? '' : 'bad' }, h('b', {}, c.value), h('span', {}, c.label)); li.style.setProperty('--i', i); return li; }) : h('li', { className: 'none' }, h('span', {}, 'Tidak ada yang berubah.'))), gap(), go('Lanjut', done));
     }, '', o.ok && !o.ok(run))));
 }
 function shopStock() {
@@ -1078,6 +1103,7 @@ function loop(now) {
   for (; acc >= 1000 / 60; acc -= 1000 / 60) { if (cut) cut.t++; else if (live()) frame60(); }
   if (!live()) shake = recoilX = recoilY = 0; // getaran hanya mereda di frame60, jadi tanpa ini layar bergoyang terus selama dialog
   if (panel.hidden || demo) { draw(); if (!demo) refreshHUD(); }
+  if (logo.isConnected && !panel.hidden) paintLogo(logo.getContext('2d'), Math.floor(now / 1000 * 60), calm);
   Music.play(chooseTrack());
   requestAnimationFrame(loop);
 }

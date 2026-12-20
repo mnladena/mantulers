@@ -148,6 +148,10 @@ for (let i = 0; i < 60; i++) {
   const run = S.newRun('sueb'); S.gainXP(run, 4); assert.strictEqual(run.level, 2); assert.strictEqual(run.pending, 1); S.gainXP(run, 11); assert.strictEqual(run.level, 4);
   const price = S.loanPrice(run); S.takeLoan(run, 'helm'); assert.strictEqual(run.maxHP, 100 - price); assert(run.hp <= run.maxHP && run.relics.includes('helm'));
   for (const ev of S.EVENTS) for (const o of ev.options) { const r = { ...S.newRun('tikno'), hp: 1, gold: 99 }; assert.strictEqual(typeof o.take(r), 'string'); assert(r.hp >= 1, ev.title); }
+  for (const cls of Object.keys(S.CLASSES)) for (const ev of S.EVENTS) for (const o of ev.options) for (let i = 0; i < 12; i++) { // setiap hasil kejadian bisa ditampilkan ke pemain
+    const r = { ...S.newRun(cls), hp: 40, gold: 99 }, was = clone(r); o.take(r); const list = S.changes(was, r); assert(list.length && list.every(c => c.value && c.label && !/NaN|undefined/.test(c.value + c.label)), ev.title + ': ' + o.label);
+  }
+  { const was = S.newRun('sueb'), r = clone(was); r.bounces++; r.hp -= 10; assert.deepStrictEqual(S.changes(was, r).map(c => [c.value, c.label, c.good]), [['-10', 'HP', false], ['+1', 'Jatah pantulan', true]]); }
   const rich = S.newRun('sueb', { hp: 99, start: 1 }); assert.strictEqual(rich.maxHP, 160); assert.strictEqual(rich.pending, 1);
 }
 { // naskah lengkap untuk setiap pemain, babak, dan bos
@@ -159,6 +163,7 @@ for (let i = 0; i < 60; i++) {
     for (const k of ['idle', 'block', 'hurt', 'low', 'attack', 'skill']) { const list = T.BOSS_BARK[b][k]; assert(list && list.length, b + k); for (const t of list) assert(/^[ -z]{4,40}$/.test(t), t); }
     for (const k of ['beaten', 'win', ...heroes]) assert(T.BOSS_END[b][k] && T.BOSS_END[b][k].length < 135, b + k);
   }
+  for (const k of Object.keys(S.ENEMIES)) if (!['geng', 'celengan'].includes(k)) assert(T.FOE_INTRO[k] && T.FOE_INTRO[k].length === 2 && T.FOE_INTRO[k].every(t => t.length < 100), 'pengenalan ' + k);
   for (const [who, t] of T.FALL_HELP) assert(T.NAMES[who] && t.length < 135, t); for (const c of heroes) assert(T.FALL_HERO[c].every(t => t.length < 135), c);
   for (const g of Object.values(T.GREET)) assert(g.first && g.again && g.cta);
   for (const who of Object.keys(T.GREET)) { // setiap tokoh menanggapi pilihan pemain

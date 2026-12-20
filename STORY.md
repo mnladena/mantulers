@@ -72,7 +72,7 @@ Tikno pelan-pelan melunak di bab-bab akhir. Keangkuhannya tidak pernah dipakai u
 - **Naya**, penyiar Radio Kota. Narator, dan satu-satunya yang diajak bicara oleh Inti. Muncul di awal setiap tempat.
 - **Bu Tari**, pemilik warung. Warungnya muncul di jalan, meja belakangnya menjadi markas.
 - **Ujang**, kurir. Paketnya selalu salah alamat. Ia juga yang mengangkut pemain pulang saat tumbang.
-- **Bu Broto**, ibu kos. Meminjamkan kamar untuk tidur atau berlatih.
+- **Bu Broto**, penjaga kemah. Meminjamkan tenda untuk tidur atau berlatih.
 - **Ses Gina**, penjual kartu. Kelas kartunya Biasa, Langka, Epik, dan Legenda.
 - **Coach Deni**, pelatih. Menguatkan jurus atau mengajarkan jurus pengganti. Ia juga memandu latihan pertama.
 - **Om Bram**, rentenir. Memberi barang unik, bunganya HP maksimum.
@@ -91,6 +91,8 @@ Satu bab terbuka setiap kali Inti dikalahkan, yaitu di ruangan ke-56, 112, dan s
 **Sesudah bab lima** permainan berlanjut sebagai latihan bersama. Inti bukan lagi musuh, melainkan lawan tanding. Ini yang membuat mode tanpa akhir tetap masuk akal, dan menyisakan tempat untuk cerita baru.
 
 ## Cara cerita disampaikan
+Prolog dan adegan perjalanan memakai panel bergaya manga 16-bit: latar hitam, panel bertumpuk yang muncul mengikuti kalimat, dan wajah close-up.
+
 Pemain datang untuk menembak bola. Karena itu cerita selalu pendek, dan selalu bisa dilewati.
 
 | Saat | Isi | Panjang |
@@ -101,9 +103,9 @@ Pemain datang untuk menembak bola. Karena itu cerita selalu pendek, dan selalu b
 | Awal tempat, putaran kedua dan seterusnya | Siaran radio | 1 |
 | Bertemu warga | Sapaan yang menjelaskan jasanya, berbeda setelah kenal | 1 |
 | Setelah memilih di tempat warga | Tanggapan warga, lalu jawaban pemain. Kalau dilewati, cukup celetukan di bawah layar | 2 |
-| Sebelum bos | Ucapan bos, lalu jawaban khas pemain yang dipilih | 2 |
+| Sebelum bos | Adegan berpanel: ucapan bos, lalu jawaban khas pemain yang dipilih | 2 |
 | Di tengah melawan bos | Balon suara (`BOSS_BARK`): mengejek, kesakitan, atau memberi petunjuk saat pukulan ditahan | 1 kalimat pendek |
-| Setelah bos kalah | Ucapan bos, lalu jawaban pemain (`BOSS_END`) | 2 |
+| Setelah bos kalah | Adegan berpanel: ucapan bos, lalu jawaban pemain (`BOSS_END`) | 2 |
 | Ruangan kejadian | Cerita kecil dengan dua pilihan | 1 layar |
 | Setelah Inti kalah | Satu bab cerita utama | 3 |
 | Saat tumbang | Bos pamer, atau warga datang menolong, lalu pemain menjawab. Layar akhir menambah satu kalimat | 3 |
@@ -119,7 +121,7 @@ Meniru ritme Archero: bersihkan ruangan, naik level, pilih kartu, pilih jalan.
 | 1 | Lawan |
 | 2 | Lawan, dan satu atau dua jasa atau kejadian |
 | Tengah | Lawan atau preman, dan satu atau dua jasa atau kejadian |
-| Sebelum bos | Lawan atau preman, kos, dan kadang satu jasa |
+| Sebelum bos | Lawan atau preman, kemah, dan kadang satu jasa |
 | Terakhir | Bos |
 
 Pintu tidak pernah kembar, dan yang baru saja ditemui (jasa, kejadian, atau preman) tidak ditawarkan lagi di ruangan berikutnya. Lawan biasa boleh berturut-turut.

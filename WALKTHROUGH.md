@@ -42,9 +42,15 @@ Setiap pemain punya gerakan sendiri: King Sueb menendang, Pak Yono mengayun rake
 ## Balon suara bos
 `listen()` (`game.js`) memilih suasana ucapan dari event pertarungan, `speak()` mengambil kalimat dari `BOSS_BARK` dengan jeda, dan `drawBark()` menggambarnya. Balon hilang selama pemain membidik.
 
+## Pengenalan musuh
+`meetFoes()` (`game.js`) menampilkan kartu `FOE_INTRO` (`story.js`) sekali untuk tiap jenis musuh, sebelum ruangan pertamanya dimulai. Yang sudah dikenal disimpan di `bns.known`. Musuh baru wajib punya entri di `FOE_INTRO`, kecuali yang tidak punya kemampuan khusus.
+
 ## Latihan dan adegan
+- Bos punya tiga adegan: datang, kalah, dan menang (`bossCut()`, `bossPanels()`). Latarnya `bos-<kunci>` di `PLATES`, potretnya di `FACES`.
 - `TUTOR` berisi langkah latihan. Setiap langkah selesai saat `done()` bernilai benar, jadi pemain belajar dengan melakukannya.
-- `playCut()` memutar adegan dari `CUTS` (`pixel.js`) dengan dialog di bawahnya. Adegan perjalanan diatur `TRAVEL` (`story.js`).
+- `playCut()` memutar adegan berpanel (`manga.js`) dengan kotak teks biru di bawahnya. Adegannya gambar diam. `panelsFor()` menyusun panel otomatis: ilustrasi dari `PLATES` (`scenes.js`), lalu satu close-up pembicara per kalimat. `STORYBOARD` menyutradarai prolog secara khusus. Adegan perjalanan diatur `TRAVEL` (`story.js`).
+- Potret close-up ada di `FACES` (`manga.js`), digambar dengan `easel()` dalam ruang 0..100, jadi bisa dibesarkan tanpa pecah. `moodOf()` menebak raut wajah dari kalimatnya. Tokoh tanpa potret memakai sprite biasa.
+- Logo digambar `paintLogo()`; bentuk hurufnya di `LETTERS`.
 - Di menu utama, `startDemo()` menjalankan permainan sungguhan tanpa suara sebagai latar.
 
 ## Musik
@@ -66,7 +72,7 @@ Semua isi berupa data di `sim.js`.
 - **Ruangan:** tambah peta 8×10 huruf di `ROOMS`. Legenda ada di atasnya. Setiap ruangan juga muncul dalam versi cermin, dan separuh dindingnya mendapat jenis acak. `node test.js` menolak peta yang ukurannya salah, gorong-gorongnya ganjil, musuhnya menempel dinding, atau tempat musuhnya tidak terjangkau.
 - **Bekal:** tambah satu baris di `BOONS`. `vals` berisi nilai untuk Biasa, Langka, Epik, dan Legenda; 0 berarti tidak ada di kelas itu. Sertakan `tag` (warna kartu) dan `art` (kunci ilustrasi 28×28 di `ART`, `pixel.js`).
 - **Barang unik:** tambah satu entri di `RELICS`; ilustrasinya di `ART` memakai id yang sama. Efek instan masuk ke `apply`; efek lain dicek dengan `has(run, 'id')` di tempat yang relevan.
-- **Tempat:** tambah satu baris di `PLACES` (nama, jumlah ruangan, bos). Lalu bosnya di `ENEMIES` dan `BOSS_ROOMS`, lantai di `SCENES`, lagu di `TRACKS`, adegan di `CUTS`, dan naskah di `story.js` (`TRAVEL`, `RADIO`, `BOSS_TALK`, `BOSS_BARK`, `BOSS_END`). `node test.js` memeriksa naskah, peta, dan lagunya. Setel ulang `PACE` sesudahnya.
+- **Tempat:** tambah satu baris di `PLACES` (nama, jumlah ruangan, bos). Lalu bosnya di `ENEMIES` dan `BOSS_ROOMS`, lantai di `SCENES`, lagu di `TRACKS`, ilustrasi di `PLATES`, dan naskah di `story.js` (`TRAVEL`, `RADIO`, `BOSS_TALK`, `BOSS_BARK`, `BOSS_END`). `node test.js` memeriksa naskah, peta, dan lagunya. Setel ulang `PACE` sesudahnya.
 - **Kejadian:** tambah entri di `EVENTS`; setiap pilihan mengembalikan satu kalimat hasil. `when` membuatnya berantai.
 - **Jurus:** tambah entri di `SKILLS`, efek gambarnya di `effects.skill`.
 - **Suasana:** tambah entri di `TWISTS`, hadiahnya di `twistReward()`, gambarnya di `drawTwist()`.

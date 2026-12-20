@@ -145,7 +145,6 @@ const heroSprite = (cls, f, back, pose = '') => cached(`hero-${cls}-${f}-${back}
 const NPCS = {
   gina(p) { chibi(p, 0, { skin: '#f0c8a0', hair: '#8a4a30', top: '#c8518a', legs: '#f0c8a0', shoes: '#c8518a' }); p.oval(7, 14, 2.6, 5, '#8a4a30'); p.oval(24, 14, 2.6, 5, '#8a4a30'); p.rect(9, 6, 5, 3, '#2a2430'); p.rect(17, 6, 5, 3, '#2a2430'); p.rect(14, 6, 3, 1, '#2a2430'); p.rect(14, 17, 4, 2, '#d0304a'); for (const x of [12, 14, 16, 18]) p.rect(x, 19 + (x > 12 && x < 18 ? 1 : 0), 1, 1, '#ffffff'); for (const [x, y, c] of [[22, 18, '#8d97b5'], [25, 17, '#9a78c2'], [28, 18, '#f0c050']]) p.block(x, y, 4, 7, c); },
   deni(p) { chibi(p, 0, { skin: '#b87a50', hair: '#3f7f6a', top: '#3f8f74', legs: '#2c3a48', shoes: '#f1efe6' }); p.oval(15.5, 10, 10.5, 2, '#2f6656', .2); p.rect(15, 20, 2, 3, '#f0c050'); p.line(12, 17, 15, 20, '#f1efe6'); p.line(19, 17, 16, 20, '#f1efe6'); p.rect(13, 17, 6, 1, '#4a2a1c'); p.block(2, 18, 7, 9, '#b98a55'); p.rect(3, 20, 5, 6, '#f1ead8'); },
-  anak(p) { p.rect(12, 25, 3, 4, '#d49a6a'); p.rect(17, 25, 3, 4, '#d49a6a'); p.oval(15.5, 22, 5, 4.4, '#6fa866'); p.oval(15.5, 15, 6.6, 6, '#d49a6a', .16); p.oval(15.5, 13, 7, 4.6, '#2a1c1a'); p.rect(12, 16, 2, 2, INK); p.rect(17, 16, 2, 2, INK); p.rect(14, 19, 3, 1, '#8a3a2a'); },
   tari(p) { chibi(p, 0, { skin: '#d49a6a', hair: '#3a2430', top: '#c25a7a', legs: '#5a4470', shoes: '#8a5a34' }); p.oval(15.5, 3, 4, 3, '#3a2430'); p.rect(11, 18, 10, 8, '#f1efe6'); p.rect(13, 21, 6, 3, '#cf5a45'); p.rect(14, 17, 4, 1, '#8a3a2a'); },
   ujang(p) { p.block(4, 14, 8, 12, '#c99a5f'); p.rect(4, 19, 8, 1, '#8a5a34'); chibi(p, 0, { skin: '#c98a5e', hair: '#ef7f35', top: '#ef7f35', legs: '#33364f', shoes: '#23233b' }); p.rect(8, 9, 16, 2, '#2e3242'); p.rect(14, 17, 4, 1, '#8a3a2a'); p.rect(13, 20, 6, 2, '#f1efe6'); },
   broto(p) { chibi(p, 0, { skin: '#e6b48a', hair: '#8a6f9e', top: '#6fa6b5', legs: '#6fa6b5', shoes: '#cf5a45' }); for (const [x, y] of [[9, 5], [13, 3], [18, 3], [22, 5]]) p.oval(x, y, 2, 1.6, '#f0a0b5'); for (const [x, y] of [[12, 20], [17, 22], [14, 25], [20, 19]]) p.rect(x, y, 1, 1, '#f1efe6'); p.line(25, 24, 28, 18, '#f0c050', 2); p.rect(14, 17, 4, 1, '#8a3a2a'); },
@@ -422,7 +421,7 @@ const ART = {
   tiket(p) { p.block(3, 8, 22, 12, SUN); p.both(m => p.oval(m(3), 14, 2, 2, '#8a6a3a', 0)); for (let y = 9; y < 19; y += 2) p.rect(18, y, 1, 1, '#8a6a3a'); p.rect(7, 11, 8, 1, '#8a6a3a'); p.rect(7, 14, 8, 1, '#8a6a3a'); p.rect(7, 17, 5, 1, '#8a6a3a'); p.rect(21, 12, 2, 4, RUST); },
   bor(p) { p.block(8, 6, 13, 8, SUN); p.rect(11, 8, 7, 3, COAL); p.line(16, 14, 19, 23, '#555b74', 5); p.rect(4, 8, 4, 4, STEEL); p.line(0, 10, 4, 10, '#8d97ab', 2); p.rect(14, 23, 9, 3, COAL); },
   warteg(p) { plate(p); p.oval(10, 14, 6, 5, '#ffffff', .12); p.oval(19, 15, 4.4, 3.6, SUN, .2); p.oval(19, 15, 1.8, 1.6, '#e0703f', 0); p.oval(13, 20, 4, 2, LEAF); },
-  tidur(p) { p.rect(2, 9, 3, 15, WOOD); p.rect(23, 14, 3, 10, WOOD); p.block(4, 16, 20, 5, SKY); p.oval(8, 15, 4, 2.4, '#ffffff', .12); for (const [x, y, n] of [[14, 8, 4], [20, 3, 5]]) { p.rect(x, y, n, 1, CREAM); p.line(x + n - 1, y, x, y + n, CREAM); p.rect(x, y + n, n, 1, CREAM); } },
+  tidur(p) { const row = (y, w, c) => p.rect(13 - w, y, w * 2 + 1, 1, c); for (let i = 0; i < 16; i++) row(8 + i, Math.round(1 + i * .68), i > 13 ? '#c07a2e' : '#e0963f'); for (let i = 0; i < 12; i++) row(12 + i, Math.round(i * .42), COAL); p.rect(4, 22, 19, 3, SKY); p.oval(8, 21, 3, 1.8, '#ffffff', .12); p.line(13, 5, 13, 8, WOOD); for (const [x, y, n] of [[18, 7, 3], [22, 2, 4]]) { p.rect(x, y, n, 1, CREAM); p.line(x + n - 1, y, x, y + n, CREAM); p.rect(x, y + n, n, 1, CREAM); } },
   latihan(p) { p.rect(6, 13, 16, 3, STEEL); p.both(m => { p.block(Math.min(m(4), m(7)), 7, 4, 15, COAL); p.block(Math.min(m(1), m(3)), 10, 3, 9, '#6a7090'); }); p.line(14, 3, 14, 6, SUN); p.line(9, 4, 10, 7, SUN); p.line(19, 4, 18, 7, SUN); },
 };
 const artSprite = key => cached('art-' + key, () => sprite(28, 28, ART[key]));
@@ -442,7 +441,8 @@ const ICON_ROWS = {
   elite: ['..#####..', '.#######.', '#########', '#..###..#', '#..###..#', '####.####', '.#######.', '..#.#.#..', '..#.#.#..'],
   shop: ['...###...', '..#...#..', '..#...#..', '#########', '#########', '##.###.##', '###...###', '#########', '.#######.'],
   treasure: ['.#######.', '####.####', '####.####', '.........', '####.####', '###...###', '####.####', '#########', '.#######.'],
-  rest: ['....#....', '...###...', '..#####..', '.#######.', '#########', '.#######.', '.###.###.', '.##...##.', '.##...##.'],
+  home: ['....#....', '...###...', '..#####..', '.#######.', '#########', '.#######.', '.###.###.', '.##...##.', '.##...##.'],
+  rest: ['...#.#...', '....#....', '...###...', '...###...', '..##.##..', '..##.##..', '.##...##.', '.##...##.', '####.####'],
   boss: ['#...#...#', '#...#...#', '##.###.##', '#########', '#########', '##.#.#.##', '#########', '.........', '#########'],
   loan: ['...###...', '..#####..', '...###...', '..#####..', '.##.#.##.', '###..####', '####..###', '###.#.###', '.#######.'],
   event: ['..#####..', '.##...##.', '.##...##.', '.....##..', '....##...', '...##....', '.........', '...##....', '...##....'],
@@ -522,9 +522,16 @@ const PROPS = {
   jangkar: p => { p.oval(8, 3, 2.6, 2.4, '#8d97ab', .2); p.rect(7, 4, 3, 10, '#8d97ab'); p.rect(4, 6, 9, 2, '#8d97ab'); p.line(2, 10, 7, 14, '#8d97ab', 2); p.line(14, 10, 9, 14, '#8d97ab', 2); },
   lampion: p => { p.rect(5, 0, 2, 2, '#ffd23a'); p.oval(6, 6, 5, 4.6, '#ff5a4a', .34); p.rect(4, 3, 1, 7, '#ffb08a'); p.rect(5, 11, 2, 3, '#ffd23a'); },
 };
+// Tenda 60x44 dan kayu bakar untuk kemah.
+const tentSprite = () => cached('tent', () => sprite(62, 46, p => {
+  for (let y = 4; y < 42; y++) { const w = (y - 4) * .72; for (let x = -w; x <= w; x++) { const side = x / (w || 1); p.set(30 + x, y, side > .35 ? '#b86a24' : side < -.75 ? '#f2b765' : y % 9 === 0 ? '#c97a2c' : '#e0923c'); } }
+  for (let y = 14; y < 42; y++) { const w = (y - 14) * .42; p.rect(27 - w, y, w * 2 + 1, 1, '#2b2436'); } p.line(27, 13, 15, 41, '#f6d9a0', 2); p.line(27, 13, 39, 41, '#c98a3a', 2); p.line(27, 14, 27, 24, '#6b4a34');
+  p.rect(18, 37, 18, 4, '#5f86ad'); p.rect(18, 37, 18, 1, '#8fb4d8'); p.rect(19, 35, 6, 3, '#f1efe6'); p.line(30, 3, 30, 0, '#6b4a34', 2); p.line(3, 41, 0, 44, '#8d97ab'); p.line(57, 41, 60, 44, '#8d97ab'); p.rect(31, 0, 7, 4, '#c9463c');
+}));
+const logSprite = () => cached('logs', () => sprite(22, 12, p => { p.line(3, 8, 18, 4, '#7a4e30', 3); p.line(3, 4, 18, 8, '#94623c', 3); for (const x of [1, 6, 11, 16]) p.oval(x + 2, 9.5, 2, 1.4, '#8d97ab'); }));
 // Pintu keluar 46x27: rolling door yang terangkat, dengan papan nama di atasnya.
 const doorSprite = type => cached('door-' + type, () => sprite(48, 28, p => {
-  const c = { fight: '#b5584a', exit: '#4a8f62', elite: '#8f4f7a', boss: '#a83a35', shop: '#5f9a68', treasure: '#c08a45', rest: '#5f86ad', loan: '#6a5a8f', event: '#c9a24c', cards: '#7a5fa8', coach: '#3f8f7a', bonus: '#c97f4a' }[type];
+  const c = { fight: '#b5584a', exit: '#4a8f62', elite: '#8f4f7a', boss: '#a83a35', shop: '#5f9a68', treasure: '#c08a45', rest: '#4f8a5f', loan: '#6a5a8f', event: '#c9a24c', cards: '#7a5fa8', coach: '#3f8f7a', bonus: '#c97f4a' }[type];
   p.block(1, 1, 46, 26, '#5d6475'); p.rect(5, 12, 38, 15, '#14151d'); p.rect(5, 12, 38, 3, '#8b92a3'); p.rect(5, 13, 38, 1, '#6a7183'); p.block(3, 1, 42, 10, c); p.rect(9, 22, 30, 5, '#f0d48a'); p.rect(13, 18, 22, 4, '#a8925f');
 }));
 const prop = name => cached('prop-' + name, () => sprite(...({ toren: [25, 25], ac: [18, 14], lampion: [13, 15] }[name] || [17, 17]), PROPS[name]));
@@ -641,102 +648,7 @@ const floorImage = scene => cached('floor-' + scene, () => { const c = newCanvas
   for (let i = 0; i < d.length; i += 4) { const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; for (let k = 0; k < 3; k++) d[i + k] = (d[i + k] + (l - d[i + k]) * SOFT_FLOOR) * .9 + 6; }
   q.putImageData(img, 0, 0); return c; });
 
-// ---------- Adegan ----------
+// ---------- Alat bantu ilustrasi ----------
 
-// Gambar bergerak untuk prolog, warung, dan perjalanan. `q` = kanvas seni, `t` = tick, `cls` = pemain.
 const paint = (q, x, y, w, h, c) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), w, h); };
-const stamp = (q, image, x, y, k = 1) => q.drawImage(image, Math.round(x), Math.round(y), image.width * k, image.height * k);
-function paintSky(q, colors) { const n = colors.length, h = Math.ceil(VH / n); colors.forEach((c, i) => { paint(q, 0, i * h, VW, h, c); for (let x = 0; x < VW; x += 4) if (i) paint(q, x + i % 2 * 2, i * h - 2, 2, 2, c); }); }
-function paintStars(q, t) { for (let i = 0; i < 34; i++) if ((t + i * 23) % 130 > 12) paint(q, i * 67 % 220, i * 41 % 110, 1, 1, i % 4 ? '#8f97b5' : '#e8e4cf'); }
-function paintCity(q, base, color, win, off, seed) { // deretan gedung yang bisa digulir mulus
-  const span = 11 * 34;
-  for (let k = -1; k < 2; k++) for (let i = 0; i < 11; i++) {
-    const x = i * 34 + k * span - off % span, h = 44 + (i * seed * 37 % 70), w = 26 + i * seed % 9;
-    if (x > VW || x + w < 0) continue;
-    paint(q, x, base - h, w, h + 4, color); paint(q, x, base - h, w, 1, shade(color, .2)); if (i % 3 === 0) paint(q, x + w / 2, base - h - 9, 1, 9, color);
-    for (let y = base - h + 6; y < base - 6; y += 8) for (let c = 4; c < w - 5; c += 7) if ((i * 5 + c * 3 + y) % 7 < 3) paint(q, x + c, y, 3, 4, win);
-  }
-}
-function paintWheel(q, x, y, r, t) { for (let a = 0; a < 6.28; a += .16) paint(q, x + Math.cos(a) * r, y + Math.sin(a) * r, 2, 2, '#22242e'); for (let i = 0; i < 3; i++) { const a = t * .16 + i * 1.05; for (let d = -r + 1; d < r; d++) paint(q, x + Math.cos(a) * d, y + Math.sin(a) * d, 1, 1, '#9aa3b8'); } paint(q, x - 1, y - 1, 3, 3, '#d8aa57'); }
-function paintRoad(q, y, t, speed) { paint(q, 0, y, VW, VH - y, '#3a3f50'); paint(q, 0, y, VW, 2, '#5a6076'); for (let i = -1; i < 7; i++) paint(q, i * 40 - t * speed % 40, y + 20, 20, 3, '#c9b27a'); for (let i = -1; i < 4; i++) { const x = i * 84 - t * speed % 84 + 60; paint(q, x, y - 62, 2, 62, '#2a2e3c'); paint(q, x - 8, y - 62, 10, 2, '#2a2e3c'); paint(q, x - 10, y - 60, 6, 3, '#f3dc9a'); q.globalAlpha = .12; for (let k = 0; k < 8; k++) paint(q, x - 11 - k * 2, y - 56 + k * 7, 8 + k * 4, 7, '#f3dc9a'); q.globalAlpha = 1; } }
-const NIGHT = ['#232842', '#2a3050', '#343a5e', '#414568', '#54506f', '#6a5c74'], small = (q, s, x, y, color = '#f5f3ea', k = 1) => { const i = textImage(s, color, k, INK); q.drawImage(i, Math.round(x - i.width / 2), Math.round(y - i.height / 2)); };
-function paintStall(q, t) { // warung Bu Tari, juga markas
-  paint(q, 0, 0, VW, VH, '#3a3346'); for (let y = 0; y < 200; y += 12) for (let x = y / 12 % 2 * -10; x < VW; x += 20) paint(q, x, y, 19, 11, '#443b50');
-  for (let i = 0; i < 11; i++) { paint(q, i * 20, 22, 20, 16, i % 2 ? '#e0d6c0' : '#b0564c'); paint(q, i * 20 + 2, 38, 16, 4, i % 2 ? '#c9bea8' : '#91443f'); } paint(q, 0, 18, VW, 4, '#2a2430');
-  for (const x of [44, 110, 176]) { paint(q, x, 42, 1, 14, INK); paint(q, x - 4, 56, 9, 7, '#f3dc9a'); q.globalAlpha = .12 + Math.sin(t * .06 + x) * .02; for (let k = 0; k < 9; k++) paint(q, x - 8 - k * 5, 62 + k * 10, 17 + k * 10, 10, '#f3dc9a'); q.globalAlpha = 1; }
-  paint(q, 24, 78, 172, 3, '#6b4a34'); for (const [i, k] of ['kopi', 'isotonik', 'gorengan', 'nasipadang', 'es'].entries()) stamp(q, artSprite(k).image, 30 + i * 34, 52);
-  stamp(q, npcSprite('tari').image, 94, 100 + (t >> 5 & 1));
-  paint(q, 0, 134, VW, 40, '#8a6142'); paint(q, 0, 134, VW, 4, '#b58860'); for (let x = 0; x < VW; x += 22) paint(q, x, 138, 1, 36, '#6b4a34');
-  for (const [x, k] of [[26, 'nasipadang'], [166, 'kopi']]) { stamp(q, artSprite(k).image, x, 112); for (let s = 0; s < 3; s++) paint(q, x + 11 + Math.sin(t * .07 + s) * 3, 108 - (t * .3 + s * 8) % 22, 1, 3, '#c9c3cf'); }
-  paint(q, 0, 174, VW, VH, '#4a4256'); for (let y = 174; y < VH; y += 16) paint(q, 0, y, VW, 1, '#3f384a');
-}
-const CUTS = {
-  kota(q, t) {
-    paintSky(q, NIGHT); paintStars(q, t); for (let r = 13; r > 0; r--) paint(q, 176 - Math.sqrt(169 - r * r), 34 - r, 2 * Math.sqrt(169 - r * r), 1, '#e8dfc0'), paint(q, 176 - Math.sqrt(169 - r * r), 33 + r, 2 * Math.sqrt(169 - r * r), 1, '#e8dfc0');
-    paintCity(q, 250, '#333a58', '#565c80', t * .08, 3); paint(q, 88, 78, 44, 180, '#464d70'); paint(q, 84, 72, 52, 8, '#5a6188'); for (let i = 0; i < 12; i++) paint(q, 110 - i * 2, 48 + i * 2, i * 4 + 1, 2, '#5a6188');
-    for (let d = -18; d <= 18; d++) { const h = Math.floor(Math.sqrt(324 - d * d)); paint(q, 110 - h, 104 + d, h * 2 + 1, 1, '#f1ead2'); } for (let i = 0; i < 12; i++) paint(q, 109.5 + Math.sin(i * .5236) * 15, 103.5 - Math.cos(i * .5236) * 15, 2, 2, INK);
-    for (let d = 0; d < 13; d++) paint(q, 110 - d * .1, 104 - d, 2, 1, INK); for (let d = 0; d < 9; d++) paint(q, 110 - d * .12, 104 - d, 2, 1, INK);
-    const s = -0.1 + (t % 50 < 6 ? .1 : 0); for (let d = 0; d < 15; d++) paint(q, 110 + Math.sin(s) * d, 104 - Math.cos(s) * d, 1, 1, '#c25548'); // jarum detik tersangkut
-    small(q, '23.59', 110, 136, '#f0cf7a', 2); paintCity(q, 290, '#262b42', '#8a7a58', t * .2, 5); paint(q, 0, 290, VW, 40, '#1f2334'); if (t % 60 < 30) paint(q, 27, 100, 3, 3, '#e07466');
-  },
-  inti(q, t) {
-    paint(q, 0, 0, VW, VH, '#1f2430'); for (let i = 0; i < 12; i++) { paint(q, 0, 24 + i * 20, VW, 1, '#31405a'); paint(q, 10 + i * 20, 0, 1, VH, '#31405a'); }
-    for (let i = 0; i < 12; i++) { const p = (t * 1.4 + i * 61) % 260 - 20; paint(q, p, 23 + i * 20, 9, 3, '#82a9cc'); paint(q, 9 + i * 20, (t * 1.1 + i * 47) % 300 - 20, 3, 9, '#5f7fa8'); }
-    const image = foeSprite('inti', t >> 4 & 1, t % 200 > 150).image; q.globalAlpha = .5; paint(q, 46, 60, 128, 120, '#1a1e2a'); q.globalAlpha = 1; stamp(q, image, 38, 56, 2); small(q, 'MENGHITUNG' + '.'.repeat(t >> 4 & 3), 110, 202, '#9cc3e0');
-  },
-  pantul(q, t) {
-    paintSky(q, NIGHT); paintStars(q, t); paint(q, 0, 40, 46, 220, '#8a5348'); paint(q, 174, 40, 46, 220, '#8a5348'); for (let y = 40; y < 250; y += 8) for (const x of [0, 174]) { paint(q, x, y, 46, 1, '#6e3f38'); for (let k = y / 8 % 2 * 7; k < 46; k += 14) paint(q, x + k, y, 1, 8, '#6e3f38'); }
-    paint(q, 46, 232, 128, 100, '#4a5066'); paint(q, 46, 232, 128, 2, '#646b84'); const on = t < 150 || t % 24 < 4 && t < 220; paint(q, 152, 96, 3, 138, '#2a2e3c'); paint(q, 138, 94, 17, 3, '#2a2e3c'); paint(q, 134, 97, 12, 5, on ? '#f6e3a0' : '#565b6e');
-    if (on) { q.globalAlpha = .13; for (let k = 0; k < 13; k++) paint(q, 132 - k * 3, 102 + k * 10, 16 + k * 6, 10, '#f3dc9a'); q.globalAlpha = 1; }
-    const path = [[70, 214], [165, 168], [52, 118], [140, 92]], s = Math.min(2.999, t / 50), i = Math.floor(s), k = s - i, at = t < 150 ? [path[i][0] + (path[i + 1][0] - path[i][0]) * k, path[i][1] + (path[i + 1][1] - path[i][1]) * k] : [140 + (t - 150) * .4, Math.min(226, 92 + (t - 150) ** 2 * .05)];
-    for (let j = 0; j < Math.min(i + (t < 150 ? 0 : 1), 3); j++) for (let d = 0; d < 1; d += .05) paint(q, path[j][0] + (path[j + 1][0] - path[j][0]) * d, path[j][1] + (path[j + 1][1] - path[j][1]) * d, 2, 2, '#efcd6c');
-    stamp(q, npcSprite('anak').image, 54, 202); stamp(q, ballSprite('futsal', 5, t * .12, -.6, 0, 0).image, at[0] - 7, at[1] - 7); if (t > 150 && t < 190) for (let j = 0; j < 8; j++) paint(q, 140 + Math.cos(j) * (t - 150) * .7, 98 + Math.sin(j) * (t - 150) * .7, 2, 2, '#f5edd0');
-  },
-  warung(q, t) { paintStall(q, t); ['sueb', 'yono', 'tikno'].forEach((c, i) => { paint(q, 40 + i * 56, 198, 26, 4, '#b58860'); paint(q, 51 + i * 56, 202, 4, 14, '#6b4a34'); stamp(q, heroSprite(c, (t >> 5) + i & 1, false).image, 37 + i * 56, 170); }); },
-  markas(q, t, cls) { paintStall(q, t); paint(q, 96, 200, 28, 4, '#b58860'); paint(q, 108, 204, 4, 14, '#6b4a34'); stamp(q, heroSprite(cls, t >> 5 & 1, false).image, 94, 172); },
-  becak(q, t, cls) {
-    paintSky(q, ['#2a2750', '#35305e', '#453a6c', '#5a4575', '#75527a', '#8f6078']); paintStars(q, t); paintCity(q, 210, '#3a3560', '#8a6f86', t * .4, 3); paintCity(q, 222, '#2d2a4a', '#c99a6a', t * .9, 5); paintRoad(q, 218, t, 2.2);
-    const y = 178 + (t >> 3 & 1); paint(q, 70, y + 18, 62, 4, '#b0564c'); paint(q, 64, y + 4, 30, 22, '#b0564c'); paint(q, 64, y + 4, 30, 3, '#d98a6a'); paint(q, 60, y - 16, 36, 5, '#e0b35a'); paint(q, 62, y - 11, 2, 16, '#6b4a34'); paint(q, 93, y - 11, 2, 16, '#6b4a34');
-    stamp(q, heroSprite(cls, 0, false).image, 63, y - 12); paint(q, 64, y + 14, 30, 12, '#964840'); stamp(q, npcSprite('ujang').image, 116, y - 14); paint(q, 112, y + 12, 22, 3, '#22242e'); paintWheel(q, 74, y + 32, 11, -t); paintWheel(q, 92, y + 32, 11, -t); paintWheel(q, 136, y + 32, 11, -t);
-  },
-  eskalator(q, t, cls) {
-    paint(q, 0, 0, VW, VH, '#3f384f'); for (let i = 0; i < 4; i++) { const x = i * 58 - 4; paint(q, x, 46, 50, 58, INK); paint(q, x + 2, 48, 46, 54, '#5a6f86'); paint(q, x + 2, 48, 46, 13, ['#a8456c', '#3f8088', '#b08540', '#6a58a0'][i]); small(q, ['50%', '70%', '90%', '120%'][i], x + 25, 55); stamp(q, foeSprite('manekin', (t >> 5) + i & 1).image, x + 9, 68); } paint(q, 0, 104, VW, 5, '#75647f');
-    if (t % 80 < 60) small(q, 'OBRAL SAMPAI 23.59', 110, 124, '#f0cf7a'); paint(q, 0, 270, VW, 60, '#584c66'); for (let x = 0; x < VW; x += 22) paint(q, x, 270, 11, 60, '#62566f');
-    const at = x => 278 - x * .62; for (let x = -14 + t * .5 % 14; x < 234; x += 14) { const y = at(x + 7); paint(q, x, y, 15, 90, '#2f3442'); paint(q, x, y, 15, 3, '#aab3c4'); paint(q, x + 13, y + 3, 1, 6, '#6a7387'); } // anak tangga naik
-    stamp(q, heroSprite(cls, 0, false).image, 112, at(128) - 29); stamp(q, npcSprite('ujang').image, 64, at(80) - 29);
-    for (let x = 0; x < VW; x += 2) { paint(q, x, at(x) + 12, 2, 4, '#23252f'); paint(q, x, at(x) + 16, 2, 2, '#b0564c'); paint(q, x, at(x) + 18, 2, 60, '#4a5268'); } // pegangan depan
-  },
-  pipa(q, t, cls) { // meluncur turun di dalam pipa
-    paint(q, 0, 0, VW, VH, '#1c2a2c'); for (let i = 9; i >= 0; i--) { const z = (i + t * .05 % 1) / 10, r = Math.max(4, 200 * z ** 1.6), x = 110 + Math.sin(t * .02 + z * 3) * 22 * (1 - z), y = 150 + Math.cos(t * .017 + z * 2) * 16 * (1 - z); q.fillStyle = shade('#4f7a72', -.75 + Math.round(z * 14) / 20); for (let d = -Math.round(r); d <= r; d += 2) { const half = Math.sqrt(Math.max(0, r * r - d * d)); q.fillRect(Math.round(x - half), Math.round(y + d), Math.round(half * 2), 2); } }
-    for (let i = 0; i < 26; i++) { const a = i * 2.4, z = (t * .02 + i * .137) % 1, r = 12 + z * z * 170; paint(q, 110 + Math.cos(a) * r, 150 + Math.sin(a) * r, 1 + z * 3, 1 + z * 3, '#9fd0d0'); }
-    const x = 78 + Math.sin(t * .07) * 12, y = 148 - Math.abs(Math.sin(t * .1)) * 7; stamp(q, heroSprite(cls, t >> 3 & 1, false, 'angkat').image, x, y, 2); for (let i = 0; i < 9; i++) paint(q, x + 2 + i * 7, y + 60 + (i + (t >> 2)) % 3 * 3, 5, 3, '#cfeaea'); if (t % 50 < 34) small(q, 'WUUUSSS', 110, 70, '#f5f3ea', 2);
-  },
-  perahu(q, t, cls) {
-    paintSky(q, ['#1f2a44', '#263552', '#304463', '#3d5672', '#50697d', '#6a7d86']); paintStars(q, t); for (let d = -15; d <= 15; d++) { const half = Math.floor(Math.sqrt(225 - d * d)); paint(q, 168 - half, 66 + d, half * 2 + 1, 1, '#efe6c8'); }
-    paintCity(q, 176, '#2b3a54', '#7d8a92', t * .15, 3); for (const [x, h] of [[18, 74], [120, 92]]) { paint(q, x, 176 - h, 4, h, '#39465f'); paint(q, x - 12, 176 - h, 46, 4, '#39465f'); paint(q, x + 28, 180 - h, 1, 24, '#6a7690'); paint(q, x + 22, 204 - h, 13, 8, '#a8543f'); } // derek
-    paint(q, 0, 176, VW, VH, '#2c5068'); for (let i = 0; i < 60; i++) { const y = 180 + i * 37 % 148; paint(q, (i * 53 + t * (.2 + y * .002)) % 240 - 12, y, 5 + y % 9, 1, i % 3 ? '#4f7f98' : '#7fb0c2'); } for (let y = 178; y < 300; y += 5) paint(q, 162 + Math.sin(y + t * .05) * 5, y, 14, 2, '#8fa9a8'); // pantulan bulan
-    const y = 200 + Math.round(Math.sin(t * .05) * 3); stamp(q, heroSprite(cls, 0, false).image, 68, y - 18); stamp(q, npcSprite('ujang').image, 122, y - 18); for (let i = 0; i < 15; i++) { paint(q, 48 + i, y + 8 + i, 124 - i * 2, 1, INK); paint(q, 50 + i, y + 8 + i, 120 - i * 2, 1, i < 3 ? '#d9a35a' : i % 5 ? '#95603f' : '#75462c'); } const s = Math.sin(t * .08); for (let d = 0; d < 34; d++) paint(q, 146 + d * .55 * (1 + s * .4), y + d, 2, 2, '#c9a06a');
-  },
-  lift(q, t, cls) {
-    paint(q, 0, 0, VW, VH, '#39404f'); for (let i = -1; i < 6; i++) { const y = (t * 1.5 + i * 70) % 420 - 70; paint(q, 0, y, VW, 8, '#545d70'); paint(q, 0, y + 8, VW, 2, '#2a2f3b'); for (const x of [10, 182]) { paint(q, x, y + 22, 28, 34, '#4a5263'); paint(q, x + 4, y + 26, 20, 26, (i + (t * 1.5 / 420 | 0)) % 2 ? '#e0c580' : '#333a49'); } }
-    paint(q, 50, 0, 4, VH, '#262b36'); paint(q, 166, 0, 4, VH, '#262b36'); paint(q, 106, 0, 2, 90, '#8d97ab'); paint(q, 112, 0, 2, 90, '#8d97ab'); const y = 88 + (t % 46 < 3 ? 1 : 0);
-    paint(q, 58, y, 104, 118, INK); paint(q, 60, y + 2, 100, 114, '#8a7a62'); paint(q, 60, y + 2, 100, 10, '#c9a35a'); paint(q, 64, y + 16, 92, 88, '#5d5346'); paint(q, 64, y + 104, 92, 12, '#75664f'); for (let x = 70; x < 156; x += 12) paint(q, x, y + 16, 1, 88, '#6b604f');
-    stamp(q, heroSprite(cls, t >> 5 & 1, false).image, 70, y + 70); stamp(q, npcSprite('broto').image, 116, y + 70); paint(q, 92, y - 2, 36, 15, INK); small(q, 'LT ' + (1 + Math.floor(t / 47) % 12), 110, y + 6, '#f0cf7a');
-  },
-  ojek(q, t, cls) {
-    paintSky(q, ['#22304a', '#2a3b56', '#355063', '#46636c', '#5f7571', '#7f8a78']); paintStars(q, t); paintCity(q, 230, '#2f4356', '#6f8a88', t * .6, 5); paint(q, 0, 222, VW, 6, '#6a7283'); for (let i = -1; i < 4; i++) paint(q, i * 80 - t * 1.6 % 80 + 30, 228, 14, 110, '#4d5565'); paintRoad(q, 204, t, 3.4); paint(q, 0, 238, VW, 8, '#59617a'); paint(q, 0, 246, VW, VH, '#39445a');
-    const y = 172 + Math.round(Math.abs(Math.sin(t * .16)) * 3) * -1; paintWheel(q, 78, 208, 11, -t * 1.6); paintWheel(q, 136, 208, 11, -t * 1.6); paint(q, 74, y + 24, 62, 7, '#b0564c'); paint(q, 66, y + 18, 34, 6, '#2e3242'); paint(q, 118, y + 10, 16, 18, '#c96a58'); paint(q, 130, y + 6, 3, 12, '#9aa3b8'); paint(q, 138, y + 16, 6, 5, '#f3dc9a'); q.globalAlpha = .16; for (let k = 0; k < 8; k++) paint(q, 144 + k * 10, y + 14 - k, 10, 8 + k * 3, '#f3dc9a'); q.globalAlpha = 1;
-    stamp(q, heroSprite(cls, 0, false).image, 62, y - 12); stamp(q, npcSprite('ujang').image, 92, y - 12); for (let i = 0; i < 4; i++) paint(q, 50 - (t * 2 + i * 13) % 44, y + 26 - i * 2, 4 - i % 2, 2, '#8f97ab');
-  },
-  gerbong(q, t, cls) {
-    paintSky(q, ['#262a3a', '#2c3242', '#363a4a', '#453f4c', '#57464c', '#6b4f4a']); paintCity(q, 212, '#31323f', '#8a6a50', t * 1.2, 3); for (const [x0, h] of [[30, 92], [120, 112]]) { const x = (x0 - t * .5 % 260 + 260) % 260 - 20; paint(q, x, 212 - h, 12, h, '#3d3a44'); for (let i = 0; i < 4; i++) paint(q, x + i * 4 - (t * .2 % 8), 204 - h - i * 7, 9 + i * 3, 5, '#57525e'); }
-    paint(q, 0, 222, VW, VH, '#3a3d4a'); paint(q, 0, 220, VW, 2, '#9aa3b8'); for (let i = -1; i < 15; i++) paint(q, i * 16 - t * 4 % 16, 224, 8, 4, '#6b4a34'); const y = 138 + (t % 20 < 2 ? 1 : 0);
-    paint(q, -10, y, 240, 72, INK); paint(q, -10, y + 2, 240, 68, '#6f8bb0'); paint(q, -10, y + 2, 240, 5, '#93abc9'); paint(q, -10, y + 50, 240, 6, '#e0b35a'); for (let i = 0; i < 4; i++) { const x = 8 + i * 54; paint(q, x, y + 12, 42, 32, INK); paint(q, x + 2, y + 14, 38, 28, '#f0dba0'); } q.save(); q.beginPath(); q.rect(64, y + 14, 38, 28); q.clip(); stamp(q, heroSprite(cls, t >> 5 & 1, false).image, 67, y + 14); q.restore(); for (const x of [24, 60, 150, 190]) paintWheel(q, x, y + 76, 7, -t * 2);
-    for (let i = -1; i < 3; i++) { const x = i * 120 - t * 5 % 120 + 100; paint(q, x, 60, 4, 170, '#23252f'); paint(q, x - 12, 66, 28, 3, '#23252f'); }
-  },
-  cadangan(q, t) {
-    paint(q, 0, 0, VW, VH, '#1d2230'); for (let y = 0; y < VH; y += 4) paint(q, 0, y, VW, 1, '#232a3b'); const n = Math.min(150, t * 1.1); // kota disusun ulang dari balok
-    for (let i = 0; i < n; i++) { const c = i % 15, row = 9 - Math.floor(i / 15), drop = Math.max(0, 14 - (n - i)) * 7; if ((c * 7 + row * 3) % 10 < row) continue; paint(q, 5 + c * 14, 108 + row * 11 - drop, 13, 10, ['#4d6a8a', '#5b7899', '#42597a'][(c + row) % 3]); paint(q, 9 + c * 14, 111 + row * 11 - drop, 3, 4, (c * row + i) % 3 ? '#2a3548' : '#e0c580'); }
-    small(q, t % 40 < 30 ? '23.59' : '23.58', 110, 70, '#9cc3e0', 4); small(q, `MEMULIHKAN ${Math.min(100, Math.round(n / 1.5))}%`, 110, 100, '#82a9cc'); if (t % 37 < 4) stamp(q, q.canvas, (t % 5) - 2, 0);
-  },
-};
+const small = (q, s, x, y, color = '#f5f3ea', k = 1) => { const i = textImage(s, color, k, INK); q.drawImage(i, Math.round(x - i.width / 2), Math.round(y - i.height / 2)); };

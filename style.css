@@ -72,9 +72,24 @@ body.menu #hud { visibility: hidden; }
 .card .pips { display: flex; gap: 4px; margin-top: 6px; }
 .pips i { width: 10px; height: 6px; background: #c9bda6; } .pips i.on { background: #7fa27d; box-shadow: 0 0 0 1px var(--ink); }
 
+/* Pengenalan musuh baru */
+.scene.foe { padding: 3px; } #panel:has(.foe) { gap: 10px; } .scene.boss { background: repeating-conic-gradient(from 8deg at 50% 60%, #b0564c 0 15deg, #c46a5c 0 30deg); }
+.sheet.told h3 { margin-bottom: 5px; color: #8a342c; }
+.sheet.counter { background: #cfe6c4; box-shadow: var(--frame), inset 0 -4px 0 #a3c795; } .counter b { font: 16px/1.3 var(--pixel); color: #2c6a3c; } .sheet.counter p { font-size: 16px; line-height: 1.4; font-weight: 600; color: var(--ink); }
+
+/* Hasil kejadian: cerita di kertas, lalu apa yang didapat dengan angka besar */
+.told ~ .card span { font-size: 15px; font-weight: 600; color: var(--ink); }
+.sheet.told p { font-size: 16px; line-height: 1.45; color: var(--ink); }
+.gains { display: grid; gap: 11px; margin: 4px 3px 0; padding: 0; list-style: none; }
+.gains li { display: grid; grid-template-columns: minmax(84px, auto) 1fr; align-items: center; gap: 14px; padding: 12px 14px 15px; color: var(--ink); background: #cfe6c4; box-shadow: var(--frame), inset 0 -4px 0 #a3c795; animation: rise .25s steps(4) both; animation-delay: calc(var(--i) * 90ms); }
+.gains b { font: 24px/1 var(--pixel); color: #2c6a3c; } .gains span { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.gains .bad { background: #f0cbbf; box-shadow: var(--frame), inset 0 -4px 0 #d9a191; } .gains .bad b { color: #a8342c; }
+.gains .none { grid-template-columns: 1fr; background: var(--plate); box-shadow: var(--frame), inset 0 -4px 0 #d3c8b2; }
+
 /* Menu utama: permainan berjalan sendiri di belakangnya */
-#panel.home { background: linear-gradient(#1d202bd9 0 24%, #1d202b40 42% 58%, #1d202bf2 82%); gap: 13px; }
-.logo { display: grid; justify-items: center; gap: 2px; padding-top: 12px; animation: float 1.4s steps(4) infinite alternate; }
+#panel.home { background: linear-gradient(#1d202bd9 0 24%, #1d202b40 42% 58%, #1d202bf2 82%); gap: 10px; padding: 2px 18px 14px; }
+.logo { display: grid; justify-items: center; margin: 0 -14px; }
+.logo .art { width: 100%; max-width: 588px; }
 .tagline { text-align: center; color: #e8e4d6; text-shadow: 0 1px 3px #000; }
 .cta { padding: 19px 16px 23px; font-size: 24px; animation: call 1.1s steps(3) infinite alternate; }
 .minis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 3px; }
@@ -107,7 +122,8 @@ body.menu #hud { visibility: hidden; }
 .dots { display: flex; gap: 5px; } .dots i { width: 12px; height: 7px; background: #c9bda6; } .dots i.on { background: #7fa27d; box-shadow: 0 0 0 1px var(--ink); }
 
 /* Ucapan tokoh di layar dagangannya */
-.chatter { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; }
+.chatter i { display: block; width: 72px; height: 76px; box-shadow: 0 0 0 3px var(--ink); }
+.chatter { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; }
 .chatter p { position: relative; margin-right: 3px; padding: 10px 12px 13px; color: var(--ink); background: var(--plate); box-shadow: var(--frame), inset 0 -4px 0 #d3c8b2; font-size: 15px; animation: rise .2s steps(3); }
 .chatter p::before { content: ""; position: absolute; left: -11px; top: 50%; width: 8px; height: 8px; margin-top: -4px; background: var(--plate); box-shadow: -3px 0 0 var(--ink), 0 3px 0 var(--ink), 0 -3px 0 var(--ink); }
 
@@ -124,6 +140,16 @@ body.menu #hud { visibility: hidden; }
 #talk p { font-size: 15px; line-height: 1.4; min-height: 84px; margin-top: 3px; }
 #talk .skip { position: absolute; right: 0; top: -38px; padding: 8px 10px; font: 8px/1 var(--pixel); color: #fff; background: #363c4c; box-shadow: var(--frame); }
 #talk .unsaid { visibility: hidden; }
+
+/* Adegan cerita: kotak biru berbingkai perak */
+.cut #talk { left: 8px; right: 8px; bottom: 8px; }
+.cut #talk .next, .cut #talk.me .next { display: block; min-height: 142px; padding: 14px 16px; color: #fff; background: #12285f; box-shadow: inset 0 0 0 2px #0b1433, inset 0 0 0 5px #b9c0cc, inset 0 0 0 7px #5d6679, 0 0 0 2px #0b1433; animation: none; }
+.cut #talk i { display: none; }
+.cut #talk b { color: var(--yellow); } .cut #talk small { display: inline; margin-left: 10px; color: #a9b8e0; }
+.cut #talk p { font: 16px/1.3 var(--pixel); min-height: 105px; margin-top: 7px; }
+.cut #talk .next::after { content: ""; position: absolute; right: 16px; bottom: 10px; border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; animation: blink 1s steps(2) infinite; }
+.cut #talk .skip { top: 10px; right: 12px; background: #2b4488; box-shadow: 0 0 0 2px #0b1433; }
+@keyframes blink { 50% { opacity: 0; } }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 .faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 3px; }
 .face { height: 78px; display: grid; place-items: center; background: #363c4c; box-shadow: var(--frame); filter: saturate(.5) brightness(.8); }

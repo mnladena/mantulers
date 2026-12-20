@@ -210,7 +210,7 @@ const placeDone = run => run.floor > 0 && spot(run.floor).step === spot(run.floo
 // Setiap putaran menambah satu aturan malam yang menumpuk.
 const NIGHT_RULES = [null, 'Jalanan lagi rame. Tiap ruangan musuhnya nambah satu.', 'Premannya mulai keluyuran. Ruangan biasa pun bisa ada yang jaga.', 'Lampu kota dihemat. Garis bidikmu jadi lebih pendek satu pantulan.', 'Semua musuh disuruh lembur. Pada galak, serangannya naik 20%.'];
 
-// Isi pintu berikutnya. Posisi di tempat itu menentukan pilihannya; bos selalu di ruangan terakhir, dan kos selalu tersedia sebelum bos. Selalu ada satu jalan bertarung.
+// Isi pintu berikutnya. Posisi di tempat itu menentukan pilihannya; bos selalu di ruangan terakhir, dan kemah selalu tersedia sebelum bos. Selalu ada satu jalan bertarung.
 // Jasa, kejadian, atau preman di ruangan ini tidak ditawarkan lagi tepat sesudahnya.
 const SERVICES = ['cards', 'cards', 'coach', 'shop', 'treasure', 'loan', 'bonus', 'event', 'event', 'event'];
 function rollDoors(run) {
@@ -288,6 +288,19 @@ const EVENTS = [
     { label: 'Tenang, liatin nih', hint: '+1 jatah pantulan', take: r => { r.bounces++; return 'Tiang, tembok, tiang, kena! "WAAAH! Keren bangeeet!"'; } },
     { label: 'Beliin yang baru', hint: '20 koin, +1 bola kecil', ok: r => r.gold >= 20 && r.multi < 4, take: r => { r.gold -= 20; r.multi++; return '"Ini, buat yang udah nolongin." Bola bekel kesayangannya dikasih ke kamu. Aduh.'; } } ] },
 ];
+// Selisih status sebelum dan sesudah sebuah pilihan, untuk ditampilkan. Dihitung dari angkanya, jadi tidak bisa lupa ditulis.
+const num = n => String(Math.round(n * 10) / 10).replace('.', ','), STAT_NAMES = {
+  maxHP: ['HP maksimum', num], hp: ['HP', num], gold: ['Koin', num], damage: ['Damage', num], crit: ['Peluang kritis', pct], bounces: ['Jatah pantulan', num], multi: ['Bola kecil', num], sight: ['Panjang garis bidik', num],
+  heatStep: ['Damage tiap panas', pct], skillLv: ['Level jurus', num], block: ['Block tiap giliran', num], armor: ['Serangan musuh berkurang', num], heal: ['Pulih per musuh tumbang', num], meal: ['Pulih tiap selesai bertarung', num], sip: ['Pulih per pukulan panas', num],
+  burn: ['Bakar', num], poison: ['Racun', num], freeze: ['Peluang membekukan', pct], push: ['Jarak dorong', num], slam: ['Damage benturan', pct], guard: ['Block tiap benturan', num], smash: ['Damage smash', pct], refund: ['Pantulan kembali saat smash', num], ember: ['Bakar tiap panas', num], spread: ['Api yang menjalar', pct],
+};
+const xpTotal = r => { let n = r.xp; for (let l = 1; l < r.level; l++) n += xpNeed(l); return n; };
+function changes(before, after) {
+  const out = after.relics.filter(id => !before.relics.includes(id)).map(id => ({ value: 'Baru', label: `${RELICS[id].name}: ${RELICS[id].text}`, good: true })), xp = xpTotal(after) - xpTotal(before);
+  for (const [k, [label, show]] of Object.entries(STAT_NAMES)) { const d = after[k] - before[k]; if (Math.abs(d) > 1e-9) out.push({ value: (d > 0 ? '+' : '-') + show(Math.abs(d)), label, good: d > 0 }); }
+  if (xp) out.push({ value: '+' + xp, label: after.level > before.level ? 'Pengalaman, dan kamu naik level!' : 'Pengalaman', good: true });
+  return out;
+}
 // Kejadian yang belum pernah ditemui didahulukan; yang berantai hanya muncul kalau syaratnya terpenuhi.
 function pickEvent(run) {
   const open = EVENTS.filter(e => !e.when || e.when(run)), chain = open.find(e => e.when), fresh = open.filter(e => !run.met.includes(e.title));
@@ -858,7 +871,7 @@ function tick(run, fight) {
 }
 
 if (typeof module !== 'undefined') module.exports = {
-  W, H, LOOP, PLACES, spot, placeDone, intent, strike, CLASSES, ENEMIES, BOSSES, ITEMS, BOONS, RELICS, TALENTS, EVENTS, NIGHT_RULES, SKILLS, RARITY, TWISTS, BONUS_ROOM, rollCard, cardStock, pickEvent, twistReward, skillPrice, ROOMS, BOSS_ROOMS, BAG, talentCost, buildRoom, newRun, rollDoors, enterRoom, openDoors,
+  W, H, LOOP, PLACES, spot, placeDone, intent, strike, CLASSES, ENEMIES, BOSSES, ITEMS, BOONS, RELICS, TALENTS, EVENTS, NIGHT_RULES, SKILLS, RARITY, TWISTS, BONUS_ROOM, rollCard, cardStock, pickEvent, changes, twistReward, skillPrice, ROOMS, BOSS_ROOMS, BAG, talentCost, buildRoom, newRun, rollDoors, enterRoom, openDoors,
   calmRoom, isFight, gainXP, loopOf, loanPrice, takeLoan, recover, boonChoices, relicChoices, gainRelic, newFight, spawn, shoot, useSkill, tick, collide, nearest, preview, incoming, alive,
   heal, score, boltsOf, hurt, endVolley, mirrorWalls, standing, hitPlayer,
 };
