@@ -104,7 +104,7 @@ const ENEMIES = {
   kepiting:   { name: 'Kepiting Dermaga', hp: 31, atk: 5, r: 23, from: 34, text: 'Capitnya menahan 70% pukulan dari samping. Pukul dari atas atau bawah.' },
   camar:      { name: 'Camar Maling', hp: 20, atk: 4, r: 19, from: 36, text: 'Mencuri satu barang di arena setiap akhir giliran, lalu pulih. Ambil barangnya duluan.' },
   celengan:   { name: 'Celengan', hp: 13, atk: 0, r: 20, from: Infinity, gold: 7, text: 'Tidak menyerang. Pecahkan sebanyak mungkin dalam tiga tembakan.' },
-  mini:       { name: 'Robot Mini', hp: 9, atk: 2, r: 15, from: Infinity, text: 'Pecahan Robot Kardus, atau rakitan Inti Pabrik.' },
+  mini:       { name: 'Robot Mini', hp: 9, atk: 2, r: 15, from: Infinity, text: 'Pecahan Robot Kardus, atau rakitan INTI.' },
   motor:      { name: 'Ketua Geng Motor', hp: 110, atk: 6, r: 42, boss: true, text: 'Ngebut ke tempat lain setiap giliran dan memanggil anak geng setiap dua giliran.' },
   juragan:    { name: 'Juragan Kota', hp: 150, atk: 8, r: 40, boss: true, pal: 'drone', text: 'Nyaris tidak tersentuh selama anak buahnya masih ada. Memalak 4 koin setiap giliran.' },
   ratu:       { name: 'Ratu Diskon', hp: 190, atk: 8, r: 40, boss: true, pal: 'manekin', text: 'Pukulan pertama tiap giliran didiskon 60%. Tiap pukulan berikutnya 30% lebih mempan, jadi pukul dia berkali-kali.' },
@@ -112,7 +112,7 @@ const ENEMIES = {
   buaya:      { name: 'Buaya Kolong', hp: 220, atk: 8, r: 42, boss: true, pal: 'tikus', text: 'Setiap giliran kedua menyelam dan tidak bisa dipukul, lalu muncul dengan gigitan keras. Tanpa anak buah, ia tidak bisa menyelam.' },
   kapten:     { name: 'Kapten Kontainer', hp: 230, atk: 7, r: 42, boss: true, pal: 'kepiting', text: 'Menjatuhkan satu peti tiap giliran, paling banyak tiga. Tiap peti menambah 25% serangannya. Pecahkan dengan dua pantulan.' },
   kereta:     { name: 'Kereta Terakhir', hp: 200, atk: 9, r: 43, boss: true, pal: 'pemadam', text: 'Memindahkan jalur: semua dinding bertukar sisi setiap giliran. Ingat posisi cerminannya.' },
-  inti:       { name: 'Inti Pabrik', hp: 205, atk: 9, r: 42, boss: true, pal: 'mini', text: 'Saat menyala jingga hanya bola panas 4 ke atas yang mempan. Saat biru, hanya bola di bawah 4.' },
+  inti:       { name: 'INTI', hp: 205, atk: 9, r: 42, boss: true, pal: 'mini', text: 'Saat menyala jingga hanya bola panas 4 ke atas yang mempan. Saat biru, hanya bola di bawah 4.' },
 };
 
 const heal = (run, n) => { const before = run.hp; run.hp = Math.min(run.maxHP, run.hp + Math.round(n)); return run.hp - before; };
@@ -207,8 +207,8 @@ const actOf = run => spot(run.floor).act, loopOf = run => spot(run.floor).loop;
 const bossesBeaten = run => loopOf(run) * PLACES.length + actOf(run);
 const placeDone = run => run.floor > 0 && spot(run.floor).step === spot(run.floor).rooms; // ruangan bos: pintu sesudahnya menuju tempat lain
 
-// Setiap putaran menambah satu aturan malam yang menumpuk.
-const NIGHT_RULES = [null, 'Jalanan lagi rame. Tiap ruangan musuhnya nambah satu.', 'Premannya mulai keluyuran. Ruangan biasa pun bisa ada yang jaga.', 'Lampu kota dihemat. Garis bidikmu jadi lebih pendek satu pantulan.', 'Semua musuh disuruh lembur. Pada galak, serangannya naik 20%.'];
+// Kondisi ekspedisi: setiap putaran menambah satu, dan semuanya menumpuk. Dibacakan Naya di awal putaran.
+const NIGHT_RULES = [null, 'Jalanan Ramai. Tiap ruangan musuhnya nambah satu.', 'Preman Berkeliaran. Ruangan biasa pun bisa ada yang jaga.', 'Lampu Hemat. Garis bidikmu jadi lebih pendek satu pantulan.', 'Lembur. Semua musuh makin galak, serangannya naik 20%.'];
 
 // Isi pintu berikutnya. Posisi di tempat itu menentukan pilihannya; bos selalu di ruangan terakhir, dan kemah selalu tersedia sebelum bos. Selalu ada satu jalan bertarung.
 // Jasa, kejadian, atau preman di ruangan ini tidak ditawarkan lagi tepat sesudahnya.
@@ -251,13 +251,13 @@ const EVENTS = [
   { art: 'knalpot', title: 'Motor Mogok', text: 'Ada bapak-bapak dorong motor di tanjakan. Mana boncengannya galon.', options: [
     { label: 'Bantuin dorong', hint: '+40 koin, HP berkurang', take: r => { r.gold += 40; return `"Makasih, ya! Tinggal satu tanjakan lagi, kok." Bohong. Ada tiga. HP berkurang ${lose(r, 12)}.`; } },
     { label: 'Pinjem spionnya, Pak', hint: '+6% kritis', take: r => { r.crit = Math.min(1, r.crit + .06); return '"Bawa aja, jarang dipakai juga." Sekarang kamu bisa ngintip di balik tikungan.'; } } ] },
-  { art: 'nasipadang', title: 'Hajatan Tengah Malam', text: 'Paginya nggak datang-datang, jadi hajatannya juga nggak kelar-kelar. "Masuk, masuk! Jangan malu-malu!"', options: [
+  { art: 'nasipadang', title: 'Hajatan Tengah Malam', text: 'Gangnya tambah panjang terus, jadi tamunya juga nggak habis-habis. "Masuk, masuk! Jangan malu-malu!"', options: [
     { label: 'Makan di tempat', hint: 'Pulih 35% HP', take: r => `Nambah dua kali. Yang punya hajat malah seneng. Pulih ${heal(r, r.maxHP * .35)} HP.` },
     { label: 'Bungkus, Bu', hint: '+10 HP maksimum', take: r => { r.maxHP += 10; heal(r, 10); return 'Dibungkusin buat seminggu. Bawanya aja udah olahraga.'; } } ] },
   { art: 'radio', title: 'Radio Rusak', text: '"...krsk... halo? Ada yang... krsk... denger nggak, sih?" Itu suara Naya, dari radio butut di pinggir jalan.', options: [
     { label: 'Coba betulin', hint: 'Garis bidik lebih panjang', take: r => { r.sight++; return '"Nah, gitu dong! Eh, kalau mantulin bola, coba ke kiri dulu deh."'; } },
     { label: 'Jual ke pengepul', hint: '+30 koin', take: r => { r.gold += 30; return 'Pengepulnya ternyata fans Naya. Sekarang kamu ngerasa bersalah.'; } } ] },
-  { art: 'pompa', title: 'Tambal Ban 24 Jam', text: '"Buka 24 jam, Mas, Mbak. Harinya nggak ganti-ganti, jadi ya belum tutup juga saya."', options: [
+  { art: 'pompa', title: 'Tambal Ban 24 Jam', text: '"Buka 24 jam, Mas, Mbak. Tiap ada jalan baru, ada paku baru. Laris terus saya."', options: [
     { label: 'Pompain bolaku, dong', hint: '+1 jatah pantulan', take: r => { r.bounces++; return 'Duk, duk. Nah, ini baru bola.'; } },
     { label: 'Ban bekasnya boleh?', hint: '20 koin, +2 block tiap giliran', ok: r => r.gold >= 20, take: r => { r.gold -= 20; r.block += 2; return 'Dililitin ke lengan. Bau sih, tapi empuk.'; } } ] },
   { art: 'kucing', title: 'Kucing Itu Lagi', when: r => r.flags.cat, text: 'Eh, si oranye yang tadi! Dia nyamperin, terus naruh sesuatu di depan kakimu.', options: [
@@ -269,11 +269,11 @@ const EVENTS = [
   { art: 'gerobak', title: 'Dua Gerobak', text: '"Saya duluan di sini!" "Enak aja, saya!" Tukang bakso dan tukang siomay sekarang nunggu kamu milih.', options: [
     { label: 'Bakso, Bang', hint: '+12 HP maksimum', take: r => { r.maxHP += 12; heal(r, 12); return 'Kuahnya juara. Tukang siomaynya ikutan pesan.'; } },
     { label: 'Siomay, Bang', hint: '+2 damage', take: r => { r.damage += 2; return 'Bumbu kacangnya nampol. Tukang baksonya cuma bisa ngangguk.'; } } ] },
-  { art: 'gitar', title: 'Pengamen Pukul 23.59', text: 'Udah tiga hari dia nyanyi lagu yang sama. Anehnya, makin lama makin enak.', options: [
+  { art: 'gitar', title: 'Pengamen Perempatan', text: 'Perempatannya sekarang jadi perenaman. Lagunya tetap satu. Anehnya, makin lama makin enak.', options: [
     { label: 'Request satu lagu', hint: '15 koin, tiap panas +4% damage', ok: r => r.gold >= 15, take: r => { r.gold -= 15; r.heatStep += .04; return 'Lagunya nyangkut di kepala. Bolamu jadi ikut goyang.'; } },
     { label: 'Nyanyi bareng', hint: '+5 pengalaman', take: r => { gainXP(r, 5); return 'Fals, sih. Tapi satu gang tepuk tangan.'; } } ] },
-  { art: 'jam', title: 'Tukang Loak Jam', text: '"Semua jam saya mati di 23.59. Eh, kecuali yang satu ini. Jalannya mundur."', options: [
-    { label: 'Beli yang mundur', hint: '30 koin, level jurus +1', ok: r => r.gold >= 30, take: r => { r.gold -= 30; r.skillLv++; return 'Lho, kok jurusmu jadi lancar? Kayak udah latihan dari besok.'; } },
+  { art: 'jam', title: 'Tukang Loak Jam', text: '"Dagangan saya normal semua. Eh, kecuali yang satu ini. Dari distrik sebelah, jalannya mundur."', options: [
+    { label: 'Beli yang mundur', hint: '30 koin, level jurus +1', ok: r => r.gold >= 30, take: r => { r.gold -= 30; r.skillLv++; return 'Lho, kok jurusmu jadi lancar? Kayak udah latihan bertahun-tahun.'; } },
     { label: 'Iseng muter jarumnya', hint: 'HP penuh, HP maksimum -8', take: r => { r.maxHP = Math.max(20, r.maxHP - 8); r.hp = r.maxHP; return 'Capeknya ilang! Tapi kok badan rasanya agak ringan, ya?'; } } ] },
   { art: 'mural', title: 'Tembok Mural', text: 'Ada yang gambar matahari gede banget di tembok. Catnya masih basah, kuasnya ditinggal.', options: [
     { label: 'Tambahin sinarnya', hint: 'Satu kartu acak, Langka atau lebih', take: r => { const c = rollCard(r, 1, 1); c.apply(r); return `Eh, ada yang nyelip di kaleng cat! ${c.name} (${RARITY[c.rarity].name}): ${c.text}.`; } },

@@ -142,7 +142,7 @@ const FACES = {
     front(p, o) { p.shape([[27, 36], [29, 20], [40, 9], [58, 7], [74, 15], [81, 32], [76, 50], [71, 46], [68, 32], [54, 22], [38, 23], [31, 30]], o.hair, { rim: RIM }); sheen(p, o.hair, [[[35, 18], [46, 12], [60, 12], [71, 20]], [[34, 22], [46, 16], [60, 17], [70, 26]]]);
       const lens = '#191625'; p.oval(34, 50, 7.4, 6.6, lens, { rim: RIM }); p.oval(55, 50, 9, 7.2, lens, { rim: RIM }); p.line([[40, 48], [47, 48]], '#f7c331', 1.6); p.line([[63, 48], [71, 48]], '#f7c331', 1.6); p.line([[30, 47], [34, 45]], '#b08ad0', 1.6); p.line([[50, 47], [55, 45]], '#b08ad0', 1.6); p.line([[35, 65], [40, 63.6], [43, 64.4], [50, 63.4]], o.hair, 1.4); p.shape([[46, 66], [48.6, 65], [48, 68]], '#f7c331'); } },
 };
-// Bocah di prolog: mata berbinar, gigi ompong.
+// Bocah penonton di prolog: mata berbinar, gigi ompong.
 FACES.anak = { bg: ['#4a6a9a', '#f3dc9a'], skin: '#dba274', hair: '#2a1c1a', iris: '#5a3a24', jaw: 'bulat', eyeH: 13, blush: true, mouths: { biasa: 'teriak' }, back() {}, body(p) { torso(p, '#5fa866'); p.line([[45, 84], [57, 95], [73, 84]], '#f6ddb0', 2.6); }, front(p, o) { p.shape([[25, 44], [26, 28], [34, 14], [50, 8], [66, 11], [77, 25], [77, 46], [71, 48], [68, 34], [60, 27], [56, 35], [50, 26], [44, 35], [40, 27], [33, 37], [31, 30]], o.hair, { rim: RIM }); sheen(p, o.hair, [[[31, 24], [40, 15], [50, 13]]]); p.shape([[38, 60], [42, 60], [42, 65], [38, 65]], '#6f1d2c', { on: [WHITE], sharp: true }); } };
 
 // ---------- Potret bos ----------
@@ -243,7 +243,7 @@ function facePanel(who, mood, { zoom = 1, flip = false, dx = 0, dy = 0 } = {}) {
     q.drawImage(img, x, y);
   };
 }
-// Mata Inti berjari-jari `r` pixel: jingga saat menghitung, biru retak saat kaget.
+// Mata INTI berjari-jari `r` pixel: jingga saat menghitung, biru retak saat kaget.
 const eyeImage = (r, shock) => cached(`eye-${r}-${shock}`, () => {
   const n = Math.ceil(r * 2 + 8), p = easel(n, n, 1, n / 2, n / 2), hot = shock ? '#4fb0ff' : '#ff7a2a', shell = '#6a7090';
   p.oval(0, 0, r, r, shell, { rim: RIM }); p.shape([[r * .1, -r], [r, -r * .5], [r, r], [-r * .2, r], [r * .6, r * .4]], '#43486a', { on: [shell] }); p.line(Array.from({ length: 9 }, (_, i) => [Math.cos(3.4 + i * .16) * r * .94, Math.sin(3.4 + i * .16) * r * .94]), '#b8c0dc', Math.max(1, r * .03), { on: [shell] });
@@ -260,14 +260,6 @@ function eyePanel(mood = 'biasa') {
     q.drawImage(img, Math.round((w - img.width) / 2), Math.round((h - img.height) / 2));
   };
 }
-// Jam kota dari dekat: ketiga jarumnya berhenti.
-const clockPanel = () => (q, w, h) => {
-  q.drawImage(ditherSky(w, h, ['#1a1440', '#6a2f7e', '#e07a7a']), 0, 0); const r = h * .84, n = Math.ceil(r * 2 + 6), p = easel(n, n, 1, n / 2, n / 2), face = '#fff6d8';
-  p.oval(0, 0, r, r, '#c98a3a', { rim: RIM }); p.oval(0, 0, r * .965, r * .965, '#f7c65a'); p.oval(0, 0, r * .9, r * .9, face, { rim: RIM }); p.shape([[r * .2, -r], [r, -r], [r, r], [0, r], [r * .5, 0]], '#e6d6ae', { on: [face] });
-  for (let i = 0; i < 60; i++) { const a = i * .10472, d = i % 5 ? .83 : .74; p.line([[Math.sin(a) * r * d, -Math.cos(a) * r * d], [Math.sin(a) * r * .87, -Math.cos(a) * r * .87]], RIM, i % 5 ? 1 : 4, { sharp: true }); }
-  const hand = (a, l, t) => p.shape([[Math.cos(a) * -t, Math.sin(a) * -t], [Math.sin(a) * l, -Math.cos(a) * l], [Math.cos(a) * t, Math.sin(a) * t]], '#2a2440', { rim: RIM, sharp: true }); hand(-.009, r * .46, r * .05); hand(-.105, r * .72, r * .035); p.line([[0, r * .1], [-r * .145, -r * .78]], '#d8343a', 2, { sharp: true }); p.oval(0, 0, r * .07, r * .07, '#f7c65a', { rim: RIM });
-  q.drawImage(p.image(), Math.round((w - n) / 2), Math.round(h * .94 - n / 2));
-};
 
 // Tata letak bawaan: satu ilustrasi lebar, lalu satu close-up menyusul di setiap kalimat dan menindih yang lama.
 const SLOTS = [[12, 200, 146, 124], [148, 184, 170, 142], [28, 192, 196, 134], [122, 196, 196, 130]];
@@ -279,13 +271,13 @@ function panelsFor(scene, lines, cls) {
 const STORYBOARD = {
   kota: () => [
     { x: 12, y: 12, w: 306, h: 182, line: 0, draw: scenePlate('kota') }, { x: 168, y: 158, w: 150, h: 166, line: 0, wait: 50, draw: facePanel('radio', 'biasa') },
-    { x: 20, y: 172, w: 196, h: 144, line: 1, draw: clockPanel() }],
-  inti: () => [
-    { x: 12, y: 12, w: 306, h: 186, line: 0, draw: scenePlate('inti') }, { x: 26, y: 170, w: 168, h: 154, line: 0, wait: 50, draw: facePanel('radio', 'kaget', { flip: true }) },
-    { x: 50, y: 134, w: 268, h: 190, line: 1, draw: eyePanel() }],
+    { x: 20, y: 172, w: 196, h: 144, line: 1, draw: scenePlate('buntu') }],
+  peta: () => [
+    { x: 12, y: 12, w: 306, h: 186, line: 0, draw: scenePlate('peta') }, { x: 26, y: 170, w: 150, h: 154, line: 0, wait: 50, draw: facePanel('radio', 'kaget', { flip: true }) },
+    ...['sueb', 'yono', 'tikno'].map((c, i) => ({ x: 98 + i * 75, y: 150 + i * 8, w: 70, h: 166 - i * 4, line: 1, wait: i * 16, draw: facePanel(c, 'biasa', { zoom: .7, dy: 14 }) }))],
   pantul: () => [
-    { x: 12, y: 12, w: 206, h: 300, line: 0, draw: scenePlate('pantul') }, { x: 176, y: 26, w: 142, h: 132, line: 0, wait: 50, draw: facePanel('anak', 'teriak') },
-    { x: 140, y: 146, w: 178, h: 110, line: 1, draw: eyePanel('kaget') }, { x: 84, y: 204, w: 164, h: 122, line: 1, wait: 34, draw: facePanel('radio', 'teriak', { flip: true }) }],
+    { x: 12, y: 12, w: 206, h: 300, line: 0, draw: scenePlate('pantul') }, { x: 176, y: 134, w: 142, h: 142, line: 0, wait: 50, draw: facePanel('deni', 'teriak') },
+    { x: 206, y: 20, w: 112, h: 104, line: 1, draw: facePanel('anak', 'teriak') }, { x: 40, y: 204, w: 164, h: 122, line: 1, wait: 34, draw: facePanel('radio', 'biasa', { flip: true }) }],
   warung: () => [
     { x: 12, y: 12, w: 306, h: 176, line: 0, draw: scenePlate('warung') },
     ...['sueb', 'yono', 'tikno'].map((c, i) => ({ x: 12 + i * 104, y: 160 - i * 7, w: 98, h: 162, line: 0, wait: 60 + i * 34, name: HERO_NAMES[c], draw: facePanel(c, { sueb: 'teriak', yono: 'biasa', tikno: 'biasa' }[c], { zoom: .86, dy: 18 }) })),
@@ -359,7 +351,7 @@ function paintLogo(q, t, still) {
   const dip = i => { if (still || i !== a) return 0; const s = t % HOP; return s < 12 ? Math.round(Math.sin(s / 12 * Math.PI) * 4) : 0; };
   for (const layer of ['rim', 'body', 'face']) L.forEach((l, i) => q.drawImage(l[layer], Math.round(l.x), Math.round(l.y) + dip(i)));
   if (!still) { const s = t % 210 * 1.6 - 30; if (s < LOGO_W + 30) L.forEach((l, i) => { for (let y = 0; y < l.shine.height; y++) { const x0 = Math.round(s - y * .5 - l.x); if (x0 > -7 && x0 < l.shine.width) { const sx = Math.max(0, x0), sw = Math.min(l.shine.width, x0 + 7) - sx; if (sw > 0) { q.globalAlpha = .75; q.drawImage(l.shine, sx, y, sw, 1, Math.round(l.x) + sx, Math.round(l.y) + dip(i) + y, sw, 1); } } } }); q.globalAlpha = 1; } // kilau menyapu
-  paint(q, 63, 97, 70, 14, '#1b1440'); paint(q, 64, 98, 68, 12, '#f4f4f0'); paint(q, 65, 99, 66, 10, '#1b1440'); small(q, still || t % 60 < 40 ? 'JAM 23.59' : 'JAM 23 59', 98, 104, '#ff6a5a');
+  paint(q, 63, 97, 70, 14, '#1b1440'); paint(q, 64, 98, 68, 12, '#f4f4f0'); paint(q, 65, 99, 66, 10, '#1b1440'); small(q, 'TANPA UJUNG', 98, 104, '#ff6a5a');
   if (!still) for (let i = 1; i < 6; i++) { const kk = k - i * .05; if (kk < 0) break; const r = 5 - i * .7; q.globalAlpha = .55 - i * .08; paint(q, lx(a) + (lx(b) - lx(a)) * kk - r, ly(a) + (ly(b) - ly(a)) * kk - Math.sin(kk * Math.PI) * 17 - r, r * 2, r * 2, '#ffec7a'); } q.globalAlpha = 1;
   const ball = cached(`logo-ball-${kind}-${still ? 0 : (t >> 1) % 12}`, () => sprite(17, 17, p => paintBall(p, 8, 8, 6, kind, (t >> 1) % 12 / 6 * Math.PI, .5), '#1b1440')).image; q.drawImage(ball, Math.round(bx) - 8, Math.round(by) - 8);
   if (!still && t % HOP < 6) { const r = 5 + t % HOP * 2; for (let i = 0; i < 8; i++) { const c = Math.cos(i * .785), s = Math.sin(i * .785); paint(q, lx(a) + c * r, ly(a) + 6 + s * r * .6, 2, 2, '#ffffff'); } }

@@ -38,20 +38,50 @@ const lamp = (S, x, y, color = '#ffd27a') => { S.glow(x, y + 4, 30, color, .6); 
 function streaks(S, n, color, slope = 0, seed = 9) { const r = seeded(seed), { width: w, height: h } = S.c; S.q.fillStyle = color; for (let i = 0; i < n; i++) { const x = r() * w, y = r() * h, l = 20 + r() * 70; for (let d = 0; d < l; d++) S.q.fillRect(x + d | 0, y + d * slope | 0, 1, 1); } }
 
 const PLATES = {
-  // Kota berhenti: menara jam di depan bulan raksasa.
+  // Kota mekar: rumah bertumpuk jadi menara miring di depan bulan raksasa.
   kota(S) {
     S.sky('#120f33', '#2c1f5e', '#6a2f7e', '#c8567a', '#ffb07a'); stars(S, 60, 45); moon(S, 112, 44, 33);
     S.layer(p => { cloud(p, 34, 30, 1.1, '#7a4a94'); cloud(p, 164, 26, .9, '#8a4f92'); cloud(p, 150, 62, 1.2, '#d97a8a'); skyline(p, S.H - 4, 44, '#43306e', '#f7a86a', 11, 15); });
-    S.layer(p => { // menara
-      const wall = '#3a2a66'; p.shape([[96, 110], [99, 28], [125, 28], [128, 110]], wall, { rim: RIM, sharp: true }); p.shape([[116, 28], [125, 28], [128, 110], [117, 110]], '#281c4c', { on: [wall], sharp: true }); p.shape([[95, 29], [112, 4], [129, 29]], '#8a3560', { rim: RIM, sharp: true }); p.shape([[112, 4], [129, 29], [115, 29]], '#5f2148', { on: ['#8a3560'], sharp: true }); p.line([[112, 4], [112, -3]], RIM, 1.2, SHARP); p.shape(box4(95, 28, 34, 3.4), '#c98a5a', { rim: RIM, sharp: true }); p.shape(box4(96, 60, 32, 3), '#c98a5a', { rim: RIM, sharp: true });
-      for (const y of [68, 80]) for (const x of [103, 113]) p.shape(box4(x, y, 5, 8), '#ffcf7a', { rim: RIM, sharp: true }); p.oval(112, 45, 12.6, 12.6, '#c98a3a', { rim: RIM }); p.oval(112, 45, 10.6, 10.6, '#fff6d8', { rim: RIM }); for (let i = 0; i < 12; i++) p.line([[112 + Math.sin(i * .5236) * 8.6, 45 - Math.cos(i * .5236) * 8.6], [112 + Math.sin(i * .5236) * 10, 45 - Math.cos(i * .5236) * 10]], RIM, i % 3 ? .8 : 1.6, SHARP); p.line([[112, 45], [111.6, 39.6]], RIM, 2, SHARP); p.line([[112, 45], [111, 36.4]], RIM, 1.4, SHARP); p.line([[112, 48], [110, 35.5]], '#d8343a', .8, SHARP);
+    S.layer(p => { // tiap lantai berasal dari rumah yang berbeda, dan sambungannya masih menyala
+      const floors = [['#8a3560', 34, 0], ['#3f7a86', 28, 5], ['#b5563f', 32, -4], ['#5a4a9a', 25, 4], ['#c98a3a', 29, -3], ['#4a7a5a', 21, 3]]; let y = 108;
+      floors.forEach(([wall, w, dx], i) => {
+        const h = 17, x = 112 + dx - w / 2; y -= h; p.shape(box4(x, y, w, h), wall, { rim: RIM, sharp: true }); p.shape(box4(x + w * .72, y, w * .28, h), shade(wall, -.3), { on: [wall], sharp: true });
+        for (let j = 0; j < 3; j++) p.shape(box4(x + 3 + j * (w - 8) / 2.6, y + 5, 4.4, 6.4), (i + j) % 4 ? '#ffcf7a' : '#2a2148', { rim: RIM, sharp: true }); p.shape(box4(x - 2, y + h - 2, w + 4, 2.4), '#fff0a8', { rim: '#ff9a4a', sharp: true });
+        if (i % 2) { p.shape([[x - 2, y + 3], [x - 9, y + 7], [x - 2, y + 7]], '#e8404a', { rim: RIM, sharp: true }); p.shape(box4(x - 8, y + 13, 8, 2), '#c98a5a', { rim: RIM, sharp: true }); } else { p.line([[x + w, y + 12], [x + w + 8, y + 12], [x + w + 8, y + 8]], '#c98a5a', 1.2, SHARP); }
+      });
+      p.shape([[99, y + 1], [115, y - 10], [130, y + 1]], '#e0556a', { rim: RIM, sharp: true }); p.line([[121, y - 5], [121, y - 14]], RIM, 1.1, SHARP); p.line([[117, y - 12], [125, y - 12]], RIM, 1, SHARP);
     });
     S.layer(p => { skyline(p, S.H + 22, 46, '#1c1538', '#ffc46a', 23, 21); // atap-atap di depan
       const y = S.H - 12; p.shape([[-4, y + 20], [-4, y - 2], [20, y - 12], [46, y], [46, y + 20]], '#120d26', { sharp: true }); p.line([[-4, y - 2], [20, y - 12], [46, y]], '#d97a8a', 1, SHARP); p.line([[8, y - 8], [8, y - 24]], '#120d26', 1.2, SHARP); for (const d of [0, 4, 8]) p.line([[3 + d * .3, y - 23 + d], [13 - d * .3, y - 23 + d]], '#120d26', 1, SHARP);
       p.oval(31, y - 9.5, 3.6, 3, '#120d26'); p.oval(35, y - 12.6, 2.2, 2, '#120d26'); p.shape([[33.4, y - 14], [33.8, y - 17], [35, y - 14.4]], '#120d26', SHARP); p.shape([[35.2, y - 14.4], [36.6, y - 17], [36.8, y - 13.8]], '#120d26', SHARP); p.line([[28, y - 8], [25, y - 12], [26.6, y - 15]], '#120d26', 1.1); // kucing
       for (const [a, b, s] of [[62, 20, 1], [70, 25, .8], [56, 27, .7]]) { p.line([[a - 4 * s, b - 2 * s], [a, b], [a + 4 * s, b - 2 * s]], '#1c1538', 1.1); } });
   },
-  // Ruang Inti: pilar mesin, lantai bergaris perspektif, dan mata di tengah.
+  // Peta resmi yang menyerah: jalan-jalan barunya sudah keluar dari kertas.
+  peta(S) {
+    const H = S.H, rnd = seeded(19); S.sky('#2c1a2e', '#5a3038', '#8a4f3a'); S.glow(90, H * .45, 96, '#ffc46a', .5);
+    S.layer(p => {
+      for (let y = 8; y < H; y += 15) p.line([[-4, y], [184, y + 2]], '#44242e', .9, SHARP);
+      const paper = [[34, 10], [148, 5], [152, H - 13], [30, H - 8]], roads = [[[34, 30], [148, 26]], [[33, 56], [150, 54]], [[32, 80], [151, 78]], [[62, 9], [60, H - 10]], [[96, 7], [98, H - 11]], [[126, 6], [128, H - 12]]];
+      p.shape(paper.map(([x, y]) => [x + 3, y + 4]), '#1e1220', SHARP); p.shape(paper, '#f4e6c0', { rim: RIM, sharp: true }); for (const x of [72, 110]) p.line([[x, 8], [x, H - 10]], '#dcc894', 1, { on: ['#f4e6c0'], sharp: true });
+      for (const r of roads) p.line(r, '#c9a86a', 4.4, { on: ['#f4e6c0', '#dcc894'], sharp: true }); for (let i = 0; i < 26; i++) { const x = 38 + rnd() * 104, y = 12 + rnd() * (H - 32); p.shape(box4(x, y, 5 + rnd() * 4, 4 + rnd() * 3), ['#7aa0a8', '#c97a5a', '#8aa86a'][i % 3], { on: ['#f4e6c0'], sharp: true }); }
+      for (const r of [[[148, 26], [160, 18], [172, 22], [186, 10]], [[150, 54], [164, 60], [170, 50], [186, 54]], [[128, H - 12], [134, H - 4], [150, H + 4]], [[151, 78], [166, 84], [186, 78]], [[34, 30], [22, 24], [14, 34], [-5, 28]], [[32, 80], [18, 74], [10, 84], [-5, 80]], [[33, 56], [20, 50], [-5, 54]]]) { p.line(r, '#ff7a3a', 4.6, SHARP); p.line(r, '#ffe27a', 2.2, SHARP); }
+      for (const [x, y] of [[172, 22], [170, 50], [14, 34], [10, 84], [166, 84]]) { p.shape([[x - 6, y - 2], [x, y - 8], [x + 6, y - 2]], '#e0406a', { rim: RIM, sharp: true }); p.shape(box4(x - 4.6, y - 2, 9.2, 7), '#fff0c8', { rim: RIM, sharp: true }); p.shape(box4(x - 1.4, y + 1, 3, 4), '#5a3038', SHARP); }
+      p.shape([[56, H * .4], [124, H * .34], [126, H * .56], [58, H * .62]], '#f4e6c0', { rim: '#c8283a', sharp: true });
+    });
+    S.say('MENYERAH', 91, H * .48, '#ff4a5a', 2);
+  },
+  // Jalan buntu yang mendadak tembus ke distrik lain.
+  buntu(S) {
+    const H = S.H; S.sky('#1c1430', '#3a2450'); const hole = [[62, H + 4], [54, H * .72], [64, H * .58], [56, H * .4], [72, H * .3], [86, H * .16], [102, H * .24], [118, H * .2], [122, H * .42], [134, H * .54], [124, H * .7], [130, H + 4]];
+    S.layer(p => { p.shape(hole, '#ffb45a', SHARP); p.oval(98, H * .46, 13, 13, '#fff3cf'); skyline(p, H * .8, H * .34, '#8a3a6a', '#ffe9a0', 61, 12); p.shape([[60, H + 5], [90, H * .78], [102, H * .78], [132, H + 5]], '#5a2a54', SHARP); p.line([[96, H + 4], [96, H * .8]], '#ffe27a', 1.4, SHARP); });
+    S.layer(p => {
+      const wall = '#9a4a48'; p.shape(box4(-5, -5, 190, H + 10), wall, { holes: [hole], sharp: true }); for (let r = 0, y = 0; y < H + 6; y += 8, r++) { p.line([[-5, y], [185, y]], '#6a303c', 1, { on: [wall], sharp: true }); for (let x = r % 2 ? -2 : 6; x < 186; x += 16) p.line([[x, y], [x, y + 8]], '#6a303c', 1, { on: [wall], sharp: true }); }
+      p.line([...hole], '#fff0a8', 2.4, SHARP); for (const [x, y, s] of [[46, H * .86, 5], [140, H * .84, 6], [150, H * .92, 4], [36, H * .94, 4], [48, H * .3, 3.4], [136, H * .34, 3.6]]) p.shape([[x - s, y + s * .4], [x - s * .4, y - s * .7], [x + s, y - s * .4], [x + s * .7, y + s * .7]], '#c86a58', { rim: RIM, sharp: true });
+      p.shape([[4, 12], [44, 16], [43, 34], [3, 30]], '#f4f0e0', { rim: RIM, sharp: true });
+    });
+    S.say('BUNTU', 24, 23, '#d8343a', 1);
+  },
+  // Ruang INTI: pilar mesin, lantai bergaris perspektif, dan mata di tengah.
   inti(S) {
     const m = S.H * .46; S.sky('#0a0716', '#2a0f34', '#7a1540'); rays(S.q, S.c.width, S.c.height, 90 * S.k, m * S.k, '#a82450', 0, 40); S.glow(90, m, 74, '#ff5a4a', .8);
     S.layer(p => {
@@ -158,12 +188,12 @@ const PLATES = {
       p.shape([[96, H + 5], [98, H * .76], [104, H * .7], [172, H * .7], [178, H * .76], [180, H + 5]], '#3f8f74', { rim: RIM }); p.line([[106, H * .74], [170, H * .74]], '#9fe0c8', 1.4, SHARP); });
     S.face(cls, 'biasa', 50, H * .52, 90, true);
   },
-  // Kota dipulihkan: gedung terurai menjadi balok data, mata Inti mengawasi dari langit.
-  cadangan(S) {
+  // Lapisan berikutnya: denah kota tersusun dari balok data, diawasi mata INTI dari langit.
+  lapisan(S) {
     const H = S.H, r = seeded(77); S.sky('#050a1c', '#0f2a4c', '#1f6a8a'); for (let x = 0; x < 180; x += 7) paint(S.q, x * S.k, 0, 1, S.c.height, '#163a5c'); for (let y = 0; y < H; y += 7) paint(S.q, 0, y * S.k, S.c.width, 1, '#163a5c');
     S.glow(90, 30, 60, '#4fc0ff', .6); const e = eyeImage(Math.round(26 * S.k), true); S.q.drawImage(e, Math.round(90 * S.k - e.width / 2), Math.round(30 * S.k - e.height / 2));
     S.layer(p => { skyline(p, H + 6, 46, '#1d4a74', '#8fe4ff', 83, 19); for (let i = 0; i < 70; i++) { const x = r() * 180, y = H * .34 + r() * H * .5, s = 1.6 + r() * 4; p.shape(box4(x, y, s, s), ['#4fc0ff', '#2f8fd0', '#bdf0ff'][i % 3], { rim: '#0a1a34', sharp: true }); } for (const [x, y] of [[22, 60], [58, 74], [126, 66], [160, 56]]) p.shape([[x, y], [x + 9, y - 5], [x + 18, y], [x + 18, y + 11], [x + 9, y + 16], [x, y + 11]], '#2f8fd0', { rim: '#bdf0ff', sharp: true }); });
-    S.say('23.59', 90, H * .72, '#e8fbff', 4); S.say('MEMULIHKAN CADANGAN', 90, H * .59, '#8fe4ff');
+    S.say('LAPISAN BARU', 90, H * .72, '#e8fbff', 2); S.say('PETA TIDAK CUKUP', 90, H * .59, '#8fe4ff');
   },
 };
 PLATES.markas = PLATES.warung;
@@ -206,7 +236,7 @@ Object.assign(PLATES, {
   },
   'bos-kereta'(S, mood) {
     const H = S.H, cx = 92; S.sky('#0c1024', '#2a3560', '#7a8ab8'); S.layer(p => { for (const s of [-1, 1]) { p.shape([[cx + s * 22, H * .4], [cx + s * 120, -6], [cx + s * 120, H + 6], [cx + s * 34, H * .72]], s < 0 ? '#46527a' : '#38436a', { rim: RIM, sharp: true }); for (let i = 1; i < 7; i++) { const x = cx + s * (22 + i * i * 2.2); p.line([[x, H * .4 - i * i * 1.1], [x + s * i, H * .72 + i * i * .8]], '#1c2442', 1 + i * .3, SHARP); } p.line([[cx + s * 22, H * .46], [cx + s * 120, 14]], '#ffe08a', 2, SHARP); } p.shape([[cx - 34, H * .72], [cx + 34, H * .72], [cx + 120, H + 6], [cx - 120, H + 6]], '#2a2f44', { rim: RIM, sharp: true }); for (let i = 0; i < 6; i++) { const y = H * (.74 + i * i * .012), w = 34 + i * i * 4; p.line([[cx - w, y], [cx + w, y]], '#7a5a44', 1.6 + i * .4, SHARP); } });
-    for (const x of [58, 126]) S.glow(x, H * .86, 36, '#fff3c0', .8); lanes(S, cx, H * .46, '#c8d8f4', 40); S.face('kereta', mood, cx, H * .5, 88); S.layer(p => { for (const [x, y, r] of [[18, .94, 12], [34, 1, 13], [4, .86, 10], [158, .96, 13], [174, .88, 12]]) { p.oval(x, H * y, r, r * .8, '#b8c4dc', { rim: RIM }); p.oval(x - 2, H * y - 2, r * .6, r * .4, '#e4ebf6'); } p.shape(box4(6, 10, 40, 16), '#15101f', { rim: RIM, sharp: true }); }); S.say('KEMARIN', 26, 18, '#ff9a3a');
+    for (const x of [58, 126]) S.glow(x, H * .86, 36, '#fff3c0', .8); lanes(S, cx, H * .46, '#c8d8f4', 40); S.face('kereta', mood, cx, H * .5, 88); S.layer(p => { for (const [x, y, r] of [[18, .94, 12], [34, 1, 13], [4, .86, 10], [158, .96, 13], [174, .88, 12]]) { p.oval(x, H * y, r, r * .8, '#b8c4dc', { rim: RIM }); p.oval(x - 2, H * y - 2, r * .6, r * .4, '#e4ebf6'); } p.shape(box4(6, 10, 40, 16), '#15101f', { rim: RIM, sharp: true }); }); S.say('KE MANA?', 26, 18, '#ff9a3a');
   },
   'bos-inti'(S, mood) { PLATES.inti(S); if (mood === 'sedih') { const H = S.H, e = eyeImage(Math.round(H * .33 * S.k), true); S.q.drawImage(e, Math.round(90 * S.k - e.width / 2), Math.round(H * .46 * S.k - e.height / 2)); S.layer(p => { for (const l of [[[30, 0], [44, 18], [36, 34], [52, 50]], [[150, 4], [138, 24], [148, 40]], [[96, H], [88, H * .86], [100, H * .78]]]) p.line(l, '#9fe4ff', 1.6, SHARP); }); } },
 });

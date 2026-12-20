@@ -1,5 +1,9 @@
 # Mantulers
-Roguelike ricochet pixel art tampak atas di tengah kota: pantulkan bola, panaskan, rebut lagi kotamu ruangan demi ruangan. Tanpa batas akhir. HTML, CSS, dan JavaScript polos tanpa dependency; semua gambar dan suara digambar atau disintesis lewat kode, kecuali lagu menu yang ditanam di `src/intro.js`.
+> Kota tanpa ujung. Pantulan tanpa batas.
+
+Roguelike ricochet pixel art tampak atas. Kota Mantara tidak pernah berhenti tumbuh: gang baru muncul, distrik aneh terbentuk, dan penguasa lokal menghalangi jalan. Jadilah Mantuler, penjelajah bermodal bola, dan lihat seberapa jauh kamu bisa pergi.
+
+HTML, CSS, dan JavaScript polos tanpa dependency; semua gambar dan suara digambar atau disintesis lewat kode, kecuali lagu menu yang ditanam di `src/intro.js`.
 
 ## Menjalankan
 Buka `index.html` di browser modern. Tidak perlu server atau internet.
@@ -37,9 +41,9 @@ Buka `index.html` di browser modern. Tidak perlu server atau internet.
 - **Suasana:** sebagian ruangan punya aturan tambahan, yaitu dua gelombang, mati lampu, hujan, kejar waktu, dan pasar tumpah.
 - **Warga:** Ses Gina menjual kartu, Coach Deni melatih jurus, Bu Tari menjual makanan, Ujang membagi paket, Bu Broto menyewakan tenda kemah, Om Bram meminjamkan barang unik. Ada juga 16 kejadian.
 - **Kartu:** naik level memberi satu kartu bekal. Kelasnya Biasa, Langka, Epik, dan Legenda. Tas memuat 8 barang unik.
-- **Putaran:** delapan tempat berisi 56 ruangan (6 sampai 8 per tempat). Setelah itu kota terulang, lebih sulit, dengan aturan malam tambahan.
-- **Markas:** saat tumbang kamu membawa pulang baut untuk peningkatan permanen.
-- **Catatan:** cerita utama terbuka satu bab setiap kali Inti dikalahkan.
+- **Putaran:** delapan tempat berisi 56 ruangan (6 sampai 8 per tempat). Setelah INTI kalah di ruangan 56, kamu masuk ke lapisan kota berikutnya dengan build yang sama. Musuhnya lebih kuat, dan sampai putaran ke-5 selalu ada satu kondisi ekspedisi tambahan.
+- **Markas:** saat tumbang kamu dievakuasi ke warung Bu Tari dan membawa pulang baut untuk peningkatan permanen.
+- **Catatan:** satu catatan ekspedisi terbuka setiap kali INTI dikalahkan, sampai lima. Isinya cerita saja, jadi tidak mengunci apa pun.
 
 Run tersimpan otomatis setiap masuk ruangan; keluar di tengah jalan mengulang ruangan itu. Keterangan musuh, barang, dan dinding ada di tombol jeda (kiri atas).
 

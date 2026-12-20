@@ -20,7 +20,7 @@ Bola melaju lurus dengan laju tetap, tanpa gravitasi. `stepBall()` adalah satu s
 
 Kekuatan pemain bertumpuk secara perkalian, sehingga musuh tumbuh eksponensial setelah tingkat ke-14 (`deep()`). Tingkat dihitung `stage()` dari nomor ruangan dikali `PACE`. Tiga batas menjaga agar run selalu berakhir: `BAG` (8 barang unik), serta syarat `ok` pada Pompa Angin dan Aspal Panas. Sebelum ada batas ini, bot yang lolos putaran pertama tidak pernah kalah lagi.
 
-`game.js` mengatur urutannya: `startRoom()` → dialog → bertarung → `afterFight()` (hadiah suasana, pulih, barang unik, naik level, bab cerita) → pintu.
+`game.js` mengatur urutannya: `startRoom()` → dialog → bertarung → `afterFight()` (hadiah suasana, pulih, barang unik, naik level, catatan ekspedisi) → pintu.
 
 ## Bola khusus pemain
 Sifat bola adalah angka di `CLASSES[...].stats`, jadi bekal bisa memperkuatnya.
@@ -32,7 +32,7 @@ Sifat bola adalah angka di `CLASSES[...].stats`, jadi bekal bisa memperkuatnya.
 Gambar bola ada di `BALLS` (`pixel.js`): satu fungsi yang memberi warna untuk tiap titik di permukaan bola. `paintBall()` memutarnya sesuai arah gerak. Bekal atau barang unik dengan `cls` hanya muncul untuk pemain itu.
 
 ## Damage
-`damage × tenaga bola × (1 + panas × heatStep)`, lalu ×2 jika kritis. Penjaga Tameng (dari bawah), Robot Baja (panas di bawah 3), Juragan Kota (selama punya anak buah), dan Inti Pabrik (panas tidak sesuai warnanya) menahan 70%. Di akhir tembakan, bakar memberi damage sebesar tumpukannya lalu berkurang separuh; racun memberi damage tetap; beku melewatkan satu serangan.
+`damage × tenaga bola × (1 + panas × heatStep)`, lalu ×2 jika kritis. Penjaga Tameng (dari bawah), Robot Baja (panas di bawah 3), Juragan Kota (selama punya anak buah), dan INTI (panas tidak sesuai warnanya) menahan 70%. Di akhir tembakan, bakar memberi damage sebesar tumpukannya lalu berkurang separuh; racun memberi damage tetap; beku melewatkan satu serangan.
 
 Serangan musuh lewat `intent()`, yang juga menghitung Bantalan Siku dan Helm SNI, jadi angka di layar selalu sama dengan yang diterima (sebelum block).
 
@@ -42,13 +42,62 @@ Setiap pemain punya gerakan sendiri: King Sueb menendang, Pak Yono mengayun rake
 ## Balon suara bos
 `listen()` (`game.js`) memilih suasana ucapan dari event pertarungan, `speak()` mengambil kalimat dari `BOSS_BARK` dengan jeda, dan `drawBark()` menggambarnya. Balon hilang selama pemain membidik.
 
+## Cerita
+Premis dan tokoh ada di `STORY.md`. Semua naskah ada di `src/story.js`, kecuali kejadian (`EVENTS`) dan kondisi ekspedisi (`NIGHT_RULES`) di `src/sim.js`. Cerita tidak pernah mengubah aturan atau mengunci permainan.
+
+| Pemicu | Naskah | Dipanggil dari (`game.js`) |
+|---|---|---|
+| Main pertama, atau Putar prolog | `PROLOGUE`, empat adegan | `prologue()` |
+| Berangkat dari warung | `INTRO` sekali, lalu `HUB` bergantian | `depart()` |
+| Ruangan pertama di distrik baru | `TRAVEL[distrik tujuan]` | `startRoom()` |
+| Awal distrik, putaran 2 ke atas | `RADIO`: kalimat pertama di putaran 2, kalimat kedua sesudahnya | `openRoom()` |
+| Awal putaran 2 sampai 5 | `NIGHT_RULES[putaran - 1]`, dibacakan Naya | `openRoom()` |
+| Bertemu warga, lalu memilih jasanya | `GREET`, lalu `REACT` | `openCalm()` |
+| Sebelum bos | `BOSS_TALK`: `first` di putaran 1, `again` sesudahnya | `openRoom()` |
+| Bos kalah, atau pemain tumbang oleh bos | `BOSS_END` | `afterFight()` |
+| INTI kalah | `CHAPTERS`, lalu `AFTER` | `noteCut()` |
+| Tumbang di ruangan biasa | `FALL_HELP` dan `FALL_HERO` | `afterFight()` |
+| Layar akhir | `DEATH` dan rekor | `overScreen()` |
+
+### Dari ruangan 56 ke 57
+1. INTI kalah: adegan `BOSS_END.inti`, pilih barang unik, naik level kalau ada.
+2. `noteCut()` memutar satu catatan ekspedisi.
+3. Pintu KELUAR terbuka dengan keterangan "ke lapisan berikutnya".
+4. Ruangan 57: `startRoom()` memutar `TRAVEL[0]` (gambar `lapisan`), lalu Naya membacakan siaran dan kondisi ekspedisi putaran 2.
+
+`run` tidak diganti, jadi HP, kartu, barang unik, dan koin terbawa. Nomor lapisan sama dengan nomor putaran (`loopOf(run) + 1`).
+
+### Catatan ekspedisi
+Jumlah kemenangan atas INTI disimpan di `chapter` (penyimpanan lokal) dan dihitung dari semua run. Kuncinya sengaja tidak diganti namanya supaya kemajuan lama tetap terbaca. Kemenangan ke-1 sampai ke-5 membuka `CHAPTERS`; sesudahnya `AFTER` diputar bergantian. Menambah catatan cukup menambah entri di `CHAPTERS`.
+
+Catatan ke-4 berbeda untuk tiap pemain. Layar Catatan menampilkan versi pemain yang terakhir dipilih.
+
+### Menulis naskah
+- Tulis seperti orang ngobrol: nggak, udah, aja, dong. Teks aturan tetap lugas.
+- Kalimat dialog harus di bawah 135 huruf. `BOSS_BARK` 4 sampai 40 huruf, ASCII saja. `node test.js` memeriksa keduanya.
+- Orang pingsan atau menyerah, mesin mati daya. Tidak ada yang mati.
+- Kota bertambah, bukan terulang. Jangan menulis reset waktu, dan jangan jadikan INTI dalang segalanya.
+
+Gaya bicara pemain dan warga ada di `STORY.md`. Gaya bicara bos:
+
+| Bos | Gaya |
+|---|---|
+| Ketua Geng Motor | Sok jago, gue dan elu |
+| Juragan Kota | Saya, semua hal dihitung uang |
+| Ratu Diskon | Pramuniaga kelewat ramah, memanggil Kakak |
+| Mecha Keruk | Huruf besar semua, kaku, kadang keceplosan |
+| Buaya Kolong | Ngantuk, gue dan lo |
+| Kapten Kontainer | Pelaut lantang, kau |
+| Kereta Terakhir | Pengumuman resmi yang bocor jadi curhat |
+| INTI | Sopan, aku, semua hal diukur dan dipetakan |
+
 ## Pengenalan musuh
 `meetFoes()` (`game.js`) menampilkan kartu `FOE_INTRO` (`story.js`) sekali untuk tiap jenis musuh, sebelum ruangan pertamanya dimulai. Yang sudah dikenal disimpan di `bns.known`. Musuh baru wajib punya entri di `FOE_INTRO`, kecuali yang tidak punya kemampuan khusus.
 
 ## Latihan dan adegan
 - Bos punya tiga adegan: datang, kalah, dan menang (`bossCut()`, `bossPanels()`). Latarnya `bos-<kunci>` di `PLATES`, potretnya di `FACES`.
 - `TUTOR` berisi langkah latihan. Setiap langkah selesai saat `done()` bernilai benar, jadi pemain belajar dengan melakukannya.
-- `playCut()` memutar adegan berpanel (`manga.js`) dengan kotak teks biru di bawahnya. Adegannya gambar diam. `panelsFor()` menyusun panel otomatis: ilustrasi dari `PLATES` (`scenes.js`), lalu satu close-up pembicara per kalimat. `STORYBOARD` menyutradarai prolog secara khusus. Adegan perjalanan diatur `TRAVEL` (`story.js`).
+- `playCut()` memutar adegan berpanel (`manga.js`) dengan kotak teks biru di bawahnya. Adegannya gambar diam. `panelsFor()` menyusun panel otomatis: ilustrasi dari `PLATES` (`scenes.js`), lalu satu close-up pembicara per kalimat. `STORYBOARD` menyutradarai prolog secara khusus: `kota` (Pemekaran), `peta` (peta yang menyerah), `pantul` (Liga Mantul Liar), dan `warung`. Adegan perjalanan diatur `TRAVEL` (`story.js`).
 - Potret close-up ada di `FACES` (`manga.js`), digambar dengan `easel()` dalam ruang 0..100, jadi bisa dibesarkan tanpa pecah. `moodOf()` menebak raut wajah dari kalimatnya. Tokoh tanpa potret memakai sprite biasa.
 - Logo digambar `paintLogo()`; bentuk hurufnya di `LETTERS`.
 - Di menu utama, `startDemo()` menjalankan permainan sungguhan tanpa suara sebagai latar.
@@ -56,7 +105,7 @@ Setiap pemain punya gerakan sendiri: King Sueb menendang, Pak Yono mengayun rake
 ## Musik
 Lagu menu memakai rekaman `intro.js` (WAV dalam base64, supaya bisa diputar tanpa server). Kalau berkas itu tidak ada, lagu sintesis `menu` dipakai. Mengganti rekamannya: `node -e "const f=require('fs');f.writeFileSync('src/intro.js','window.INTRO_WAV = \'' + f.readFileSync('lagu.wav','base64') + '\';\nif (typeof Music !== \'undefined\') Music.tape();\n')"`. Keras lemahnya diatur `TAPE_VOL`. Lagu lain:
 
-`music.js` menyintesis lagu dari pola 16 ketukan. Satu entri `TRACKS` berisi tempo, tangga nada, akor, pola, melodi, dan urutan lapisan. `chooseTrack()` (`game.js`) memilih lagu sesuai tempat. Nama babak di `SCENES` harus punya lagu dengan nama yang sama.
+`music.js` menyintesis lagu dari pola 16 ketukan. Satu entri `TRACKS` berisi tempo, tangga nada, akor, pola, melodi, dan urutan lapisan. `chooseTrack()` (`game.js`) memilih lagu sesuai tempat. Nama distrik di `SCENES` harus punya lagu dengan nama yang sama.
 
 ## Seni pixel
 Arena digambar ke kanvas 220×330, lalu diperbesar dengan kelipatan bulat. Satu pixel seni sama dengan 2 satuan arena; `px()` dan `py()` mengubah koordinat arena ke pixel, termasuk menggeser untuk pagar tepi.

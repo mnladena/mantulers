@@ -669,7 +669,7 @@ function titleScreen() {
   const small = (icon, label, act, dot) => h('button', { className: 'mini' + (dot ? ' dot' : ''), onclick: act }, art(iconSprite(icon, '#f5f3ea').image, 2), h('span', {}, label, dot ? h('span', { className: 'sr' }, ', peningkatan tersedia') : ''));
   show(
     h('div', { className: 'logo' }, logo, h('h1', { className: 'sr' }, 'Mantulers')),
-    h('p', { className: 'tagline' }, 'Pantulkan bola sampai pagi!'), gap(),
+    h('p', { className: 'tagline' }, 'Kota tanpa ujung. Pantulan tanpa batas.'), gap(),
     best ? h('p', { className: 'tagline' }, `Rekor: ruangan ${best.floor}, ${best.score} poin`) : [],
     saved ? [h('p', { className: 'tagline' }, `${HERO_NAMES[saved.cls]} menunggu di ruangan ${saved.floor}`), big('Lanjutkan', () => { stopDemo(); run = saved; startRoom(); }), go('Main baru', play, true)] : big('Main', play),
     h('nav', { className: 'minis', ariaLabel: 'Menu' }, small('home', 'Markas', baseScreen, ready), small('cards', 'Catatan', notesScreen), small('event', 'Cara main', guideScreen), small('gear', 'Setelan', settingsScreen)),
@@ -695,7 +695,7 @@ const bossCut = (kind, part, lines, done) => playCut('bos', { datang: NAMES[kind
 function depart(cls) {
   run = newRun(cls, store.get('talents') || {}); fight = null;
   const n = store.get('departs') || 0; store.set('departs', n + 1);
-  playCut('markas', 'Warung Bu Tari', n ? HUB[(n - 1) % HUB.length] : [['hero', INTRO[cls]], ['tari', 'Ya udah, ati-ati. Gorengannya Ibu simpenin. Pulang kalau udah pagi, ya!']], () => store.get('tutor') ? begin() : tutorial(begin));
+  playCut('markas', 'Warung Bu Tari', n ? HUB[(n - 1) % HUB.length] : [['hero', INTRO[cls]], ['tari', 'Ya udah, ati-ati. Gorengannya Ibu simpenin. Kalau capek, pulang, ya!']], () => store.get('tutor') ? begin() : tutorial(begin));
 }
 function begin() { const { cls } = run; run = newRun(cls, store.get('talents') || {}); enterRoom(run, 0); startRoom(); }
 const startRun = depart;
@@ -758,7 +758,7 @@ function endTutorial() {
 
 // Sesudah bos, satu-satunya pintu adalah jalan keluar menuju tempat berikutnya.
 const doorLook = type => placeDone(run) ? 'exit' : type;
-const exitHint = () => `Dari ${theme().name}` + (actOf(run) + 1 < PLACES.length ? ` ke ${PLACES[actOf(run) + 1].name}` : '. Semoga sudah pagi');
+const exitHint = () => `Dari ${theme().name}` + (actOf(run) + 1 < PLACES.length ? ` ke ${PLACES[actOf(run) + 1].name}` : ' ke lapisan berikutnya');
 const ROOM_NAME = { exit: 'KELUAR', fight: 'LAWAN', elite: 'PREMAN', shop: 'WARUNG', treasure: 'PAKET', rest: 'KEMAH', boss: 'BOS', loan: 'RENTENIR', event: 'KEJADIAN', cards: 'KARTU', coach: 'PELATIH', bonus: 'GUDANG' };
 const ROOM_HINT = { fight: 'Pengalaman dan koin', elite: 'Lawan berat, hadiah barang unik', shop: 'Makanan dan barang titipan', treasure: 'Ambil satu barang unik', rest: 'Tidur di tenda atau latihan', boss: 'Penjaga tempat ini', loan: 'Barang unik, dibayar HP maksimum', event: 'Cerita dengan dua pilihan', cards: 'Beli kartu sampai Legenda', coach: 'Kuatkan atau ganti jurus', bonus: 'Pecahkan celengan, tanpa serangan' };
 const ROOM_NPC = { shop: 'tari', treasure: 'ujang', rest: 'broto', loan: 'bram', cards: 'gina', coach: 'deni' };
@@ -773,7 +773,7 @@ function resetView() {
 function startRoom() {
   store.set('run', run);
   const { act, loop, step } = spot(run.floor), first = step === 1, trip = TRAVEL[act], from = PLACES[(act || PLACES.length) - 1].name;
-  if (first && run.floor > 1) return playCut(trip.scene, `Keluar dari ${from}`, trip.lines, () => openRoom(act, loop, first), undefined, act ? `menuju ${PLACES[act].name}` : 'kota dipulihkan');
+  if (first && run.floor > 1) return playCut(trip.scene, `Keluar dari ${from}`, trip.lines, () => openRoom(act, loop, first), undefined, act ? `menuju ${PLACES[act].name}` : `menuju lapisan ke-${loop + 1}`);
   openRoom(act, loop, first);
 }
 function openRoom(act, loop, first) {
@@ -781,7 +781,7 @@ function openRoom(act, loop, first) {
   resetView(); canvas.focus({ preventScroll: true });
   const lines = [];
   if (first && loop) lines.push(['radio', RADIO[act][Math.min(loop - 1, 1)]]);
-  if (first && act === 0 && NIGHT_RULES[loop]) lines.push(['radio', `Oh iya, ini udah putaran ke-${loop + 1}. ${NIGHT_RULES[loop]}`]);
+  if (first && act === 0 && NIGHT_RULES[loop]) lines.push(['radio', `Ini putaran ke-${loop + 1}. Kondisi ekspedisinya: ${NIGHT_RULES[loop]}`]);
   if (!isFight(run.room)) return talk(lines, openCalm);
   const start = () => { panel.hidden = true; meetFoes(() => { resume(); banner = fight.twist || run.room !== 'fight' ? 130 : 90; roomTip(); if (run.pending) levelUp(resume); }); };
   if (run.room !== 'boss') return talk(lines, start);
@@ -835,14 +835,14 @@ function afterFight() {
   if (type === 'boss') steps.push(done => relicScreen('Bos tumbang', `${gain} HP maksimum +10.`, 3, done));
   if (type === 'elite') steps.push(done => relicScreen('Preman tumbang', gain, 3, done));
   steps.push(done => levelUp(done, gain));
-  if (run.floor % LOOP === 0) steps.push(done => playCut('inti', 'Inti berhenti', chapterLines(), done));
+  if (run.floor % LOOP === 0) steps.push(noteCut);
   const step = () => { const next = steps.shift(); if (next) return next(step); openDoors(run, fight); resume(); say(gain, 200, 360, GOLD); };
   step();
 }
-function chapterLines() {
-  const n = store.get('chapter') || 0;
-  store.set('chapter', n + 1);
-  return n < CHAPTERS.length ? CHAPTERS[n].lines : AFTER[(n - CHAPTERS.length) % AFTER.length];
+// Catatan ekspedisi: satu yang baru tiap kali INTI kalah, lalu celetukan bergantian.
+function noteCut(done) {
+  const n = store.get('chapter') || 0, note = CHAPTERS[n]; store.set('chapter', n + 1);
+  playCut('inti', note ? note.title : 'Kabar ekspedisi', note ? note.lines : AFTER[(n - CHAPTERS.length) % AFTER.length], done, done, note ? `catatan ${n + 1} dari ${CHAPTERS.length}` : `INTI sudah kalah ${n + 1} kali`);
 }
 
 // ---------- Dialog ----------
@@ -984,7 +984,7 @@ function overScreen() {
     h('h1', {}, run.hp ? 'Pulang dulu' : 'Kamu tumbang'), h('p', { className: 'sub' }, run.hp ? 'Bu Tari udah nyiapin teh. Tenang, kotanya nggak ke mana-mana.' : DEATH[cls]),
     h('dl', { className: 'facts' }, fact('Ruangan', run.floor), fact('Musuh', run.kills), fact('Level', run.level), fact('Poin', points), fact('Putaran', loopOf(run) + 1), fact('Baut', '+' + won)),
     h('p', { className: 'sub lead' }, record ? 'Rekor baru!' : `Rekor masih ${best.score} poin, ruangan ${best.floor}.`), gap(),
-    big('Malam berikutnya', () => depart(cls)), go('Belanja di markas', baseScreen, true), go('Menu utama', titleScreen, true),
+    big('Ekspedisi berikutnya', () => depart(cls)), go('Belanja di markas', baseScreen, true), go('Menu utama', titleScreen, true),
   );
 }
 
@@ -1005,11 +1005,11 @@ function baseScreen() {
 }
 function notesScreen() {
   stopDemo(); run = fight = null;
-  const n = store.get('chapter') || 0, said = (who, t) => h('p', {}, h('strong', {}, (who === 'hero' ? 'Kamu' : NAMES[who]) + ': '), t);
-  show(heading('Catatan Naya', 'Satu bab terbuka setiap kali Inti dikalahkan, di ruangan ke-' + LOOP + ', ' + LOOP * 2 + ', dan seterusnya.'),
-    h('div', { className: 'sheet' }, h('h3', {}, 'Malam Panjang'), PROLOGUE.flatMap(s => s.lines).map(([who, t]) => said(who, t))), go('Putar prolog', () => prologue(notesScreen), true),
+  const n = store.get('chapter') || 0, cls = store.get('cls') || 'sueb', said = (who, t) => h('p', {}, h('strong', {}, (who === 'hero' ? HERO_NAMES[cls] : NAMES[who]) + ': '), typeof t === 'string' ? t : t[cls]);
+  show(heading('Catatan ekspedisi', 'Satu catatan terbuka setiap kali INTI dikalahkan, di ruangan ke-' + LOOP + ', ' + LOOP * 2 + ', dan seterusnya.'),
+    h('div', { className: 'sheet' }, h('h3', {}, 'Kota yang Mekar'), PROLOGUE.flatMap(s => s.lines).map(([who, t]) => said(who, t))), go('Putar prolog', () => prologue(notesScreen), true),
     CHAPTERS.map((c, i) => i < n ? h('div', { className: 'sheet' }, h('h3', {}, `${i + 1}. ${c.title}`), c.lines.map(([who, t]) => said(who, t)))
-      : h('div', { className: 'sheet shut' }, h('h3', {}, `${i + 1}. ???`), h('p', {}, i === n ? 'Kalahkan Inti sekali lagi.' : 'Belum terdengar.'))),
+      : h('div', { className: 'sheet shut' }, h('h3', {}, `${i + 1}. ???`), h('p', {}, i === n ? 'Kalahkan INTI sekali lagi.' : 'Belum terdengar.'))),
     go('Kembali', titleScreen, true));
 }
 
