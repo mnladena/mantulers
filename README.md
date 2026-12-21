@@ -3,7 +3,7 @@
 
 Roguelike ricochet pixel art tampak atas. Kota Mantara tidak pernah berhenti tumbuh: gang baru muncul, distrik aneh terbentuk, dan penguasa lokal menghalangi jalan. Jadilah Mantuler, penjelajah bermodal bola, dan lihat seberapa jauh kamu bisa pergi.
 
-HTML, CSS, dan JavaScript polos tanpa dependency; semua gambar dan suara digambar atau disintesis lewat kode, kecuali lagu menu yang ditanam di `src/intro.js`.
+HTML, CSS, dan JavaScript polos tanpa dependency; gambar dan suara dibuat lewat kode, kecuali lagu menu di `src/intro.js` dan gambar cutscene di `img/`.
 
 ## Menjalankan
 Buka `index.html` di browser modern. Tidak perlu server atau internet.
@@ -52,6 +52,7 @@ Run tersimpan otomatis setiap masuk ruangan; keluar di tengah jalan mengulang ru
 - `src/story.js`: semua naskah dialog.
 - `src/music.js`: musik latar yang disintesis, satu lagu per tempat.
 - `src/pixel.js`: seni pixel, yaitu font, sprite, dinding, dan lantai.
+- `img/`: gambar cutscene dalam PNG, yaitu wajah, tokoh berpose, dan latar.
 - `src/game.js`: adegan, efek, input, audio, layar menu, penyimpanan.
 - `test.js`: `node test.js` mengecek aturan, `node test.js --balance 50` menjalankan bot untuk melihat seberapa jauh bot bertahan.
 - `versi-pin.zip`, `versi-fantasi.zip`, `versi-urban-vektor.zip`, `versi-pixel-15blok.zip`, `versi-pixel-25blok.zip`, `versi-peta.zip`, `versi-ketapel.zip`, `versi-dodi-reza-bima.zip`: versi lama (pin dengan gravitasi; ricochet bertema fantasi; urban sebelum pixel art; pixel art 15 blok; 25 blok sebelum bola khusus pemain; 25 blok dengan peta; ruangan tanpa akhir dengan ketapel; pemain lama Dodi, Reza, dan Bima). Boleh dihapus.

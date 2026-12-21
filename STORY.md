@@ -63,9 +63,9 @@ Tidak ada perubahan angka combat, fisika, ekonomi, atau balancing dalam revisi n
 
 | Nama | Identitas dan motivasi | Bola dan gaya bicara |
 |---|---|---|
-| King Sueb | Raja tarkam yang mengangkat dirinya sendiri. Ingin menjadi legenda yang dibanggakan kampungnya. | Sepak: dorong dan benturan. Lebay, ekspresif. |
+| King Sueb | Jagoan tarkam berbaju bola nomor 10. "King" cuma julukan dari warga karena ia jago. Ingin menjadi legenda yang dibanggakan kampungnya. | Sepak: dorong dan benturan. Lebay, ekspresif. |
 | Pak Yono | Legenda tenis senior yang ingin memecahkan rekor ekspedisinya sendiri. | Tenis: reli dan kritis. Tenang, perumpamaan, jokes bapak-bapak. |
-| Tikno | Bintang basket muda yang ingin menjadi Mantuler nomor satu. | Basket: bakar dan penjalaran. Singkat, percaya diri, diam-diam peduli. |
+| Tikno | Bintang basket muda, berbaju basket nomor 23 dan ikat kepala. Ingin menjadi Mantuler nomor satu. | Basket: bakar dan penjalaran. Singkat, percaya diri, diam-diam peduli. |
 
 Contoh dialog:
 

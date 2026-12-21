@@ -92,10 +92,10 @@ const sheen = (p, c, lines) => { for (const l of lines) p.line(l, shade(c, .42),
 
 const FACES = {
   sueb: { bg: ['#c4203f', '#ff5a6a'], skin: '#bd7d50', hair: '#2b1b22', iris: '#8a5230', jaw: 'tegas', eyeH: 10, browT: 2.6, mouths: { biasa: 'buka' },
-    back(p) { p.shape([[6, 108], [14, 70], [26, 58], [74, 58], [90, 72], [100, 108]], '#6f36a0', { rim: RIM }); p.shape([[76, 64], [80, 108], [104, 108], [92, 74]], '#4c2377', { on: ['#6f36a0'] }); },
-    body(p) { torso(p, '#d8343a'); p.shape([[4, 106], [10, 88], [26, 79], [44, 82], [58, 93], [74, 80], [94, 86], [104, 104], [92, 98], [74, 92], [58, 105], [42, 94], [22, 92]], '#f4efe4', { rim: RIM }); for (const [x, y] of [[14, 94], [25, 85], [37, 87], [50, 95], [66, 94], [79, 86], [92, 93]]) p.line([[x, y], [x + 1, y + 4]], RIM, 1.6); p.oval(57, 100, 5, 5, '#ffd23a', { rim: RIM }); p.oval(56, 99, 2, 2, '#e0382f'); },
-    front(p, o) { for (const [x, y, r] of [[31, 24, 6], [39, 19, 7], [49, 17, 7], [59, 18, 7], [67, 23, 7], [72, 32, 6.4], [74, 41, 5], [28, 31, 4], [35, 28, 5], [45, 26, 5], [56, 27, 5.5], [66, 32, 5]]) p.oval(x, y, r, r, o.hair, { rim: RIM }); for (const [x, y, r] of [[31, 24, 5], [39, 19, 6], [49, 17, 6], [59, 18, 6], [67, 23, 6], [72, 32, 5.4], [35, 28, 4], [45, 26, 4], [56, 27, 4.5], [66, 32, 4]]) { p.oval(x, y, r, r, o.hair); p.line([[x - r * .5, y - r * .1], [x - r * .2, y - r * .6], [x + r * .3, y - r * .6]], '#6a4450', 1.1); }
-      const gold = '#f7c331'; p.shape([[30, 18], [25, -3], [37, 7], [43, -10], [52, 5], [62, -9], [66, 7], [78, -2], [73, 20], [52, 14]], gold, { rim: RIM, sharp: true }); p.shape([[60, 14], [62, -7], [66, 8], [77, -1], [72, 20]], '#c98a1c', { on: [gold], sharp: true }); p.line([[31, 14], [52, 9.5], [73, 15.5]], '#fff0a0', 1.6, { on: [gold] }); for (const [x, y] of [[25, -4], [43, -11], [62, -10], [78, -3]]) p.oval(x, y, 2.4, 2.4, '#fff0a0', { rim: RIM }); p.oval(51, 12, 3.2, 3.2, '#e0382f', { rim: RIM }); p.oval(50, 11, 1.1, 1.1, '#ffc0b8'); p.oval(71, 60, 1.8, 2.2, gold, { rim: RIM }); } },
+    back() {},
+    body(p) { torso(p, '#e0382f'); p.line([[10, 100], [18, 94], [26, 108]], '#ffd23a', 2.6); p.line([[92, 108], [96, 97], [104, 104]], '#ffd23a', 2.6); p.shape([[43, 81], [36, 89], [46, 99], [58, 104], [70, 98], [79, 88], [73, 81], [68, 91], [58, 96], [49, 92]], '#ffd23a', { rim: RIM }); },
+    front(p, o) { for (const [x, y, r] of [[40, 13, 7], [51, 10, 7.5], [62, 13, 7], [31, 24, 6], [39, 19, 7], [49, 17, 7], [59, 18, 7], [67, 23, 7], [72, 32, 6.4], [74, 41, 5], [28, 31, 4], [35, 28, 5], [45, 26, 5], [56, 27, 5.5], [66, 32, 5]]) p.oval(x, y, r, r, o.hair, { rim: RIM }); for (const [x, y, r] of [[40, 13, 6], [51, 10, 6.5], [62, 13, 6], [31, 24, 5], [39, 19, 6], [49, 17, 6], [59, 18, 6], [67, 23, 6], [72, 32, 5.4], [35, 28, 4], [45, 26, 4], [56, 27, 4.5], [66, 32, 4]]) { p.oval(x, y, r, r, o.hair); p.line([[x - r * .5, y - r * .1], [x - r * .2, y - r * .6], [x + r * .3, y - r * .6]], '#6a4450', 1.1); }
+      } },
   yono: { bg: ['#1f6f7a', '#5fb8a8'], skin: '#dca577', hair: '#cdd3e0', iris: '#5a6a4a', jaw: 'tegas', eyeH: 8, brow: '#eef0f6', browT: 3.4, my: 3, eyes: { biasa: 'tutup', teriak: 'buka' }, mouths: { teriak: 'buka', biasa: 'senyum' },
     back(p, o) { p.shape([[56, 20], [78, 26], [82, 44], [79, 62], [70, 66], [66, 40]], o.hair, { rim: RIM }); },
     body(p) { torso(p, '#f3f1e8'); p.shape([[44, 82], [34, 92], [46, 100], [57, 93]], '#f3f1e8', { rim: RIM }); p.shape([[74, 82], [82, 92], [70, 102], [57, 93]], '#cfd0d2', { rim: RIM }); p.line([[33, 90], [45, 98], [57, 91]], '#3f8a5f', 1.8); p.line([[57, 91], [70, 100], [82, 90]], '#3f8a5f', 1.8); p.line([[58, 96], [58, 108]], RIM, 1); },
@@ -104,8 +104,8 @@ const FACES = {
       p.shape([[42, 63], [35, 64.5], [28, 70.5], [35, 71], [42, 67.6], [50, 71], [58, 70], [50, 64]], '#e6e9f1', { rim: RIM }); p.line([[61, 52], [65, 54]], shade(o.skin, -.5), .9); p.line([[61, 55], [64.5, 58]], shade(o.skin, -.5), .9); } },
   tikno: { bg: ['#1c2350', '#e0a62e'], skin: '#9a6238', hair: '#201a24', iris: '#4a3020', jaw: 'tegas', shades: true, browsUp: true, browT: 2, mouths: { biasa: 'nyengir', teriak: 'buka', tenang: 'nyengir', kaget: 'datar' },
     back() {},
-    body(p, o) { torso(p, o.skin); p.shape([[20, 108], [26, 92], [34, 86], [42, 104], [72, 104], [78, 85], [86, 90], [90, 108]], '#2b3050', { rim: RIM }); p.line([[33, 87], [42, 103], [71, 103], [78, 86]], '#f0c040', 1.8); p.line([[42, 84], [47, 96], [57, 103], [68, 97], [75, 84]], '#f7c331', 2.8); p.line([[43, 85], [48, 95], [57, 101]], '#fff0a0', 1); p.oval(57, 105, 4.4, 4.4, '#f7c331', { rim: RIM }); },
-    front(p, o) { p.shape([[29, 32], [26, 8], [30, 1], [50, -3], [72, 0], [77, 10], [74, 46], [69, 46], [67, 33], [50, 28]], o.hair, { rim: RIM }); for (let i = 0; i < 9; i++) p.oval(32 + i * 5, 7 + (i % 3) * 5, 1.5, 1.2, '#54455c', { on: [o.hair] }); p.line([[29, 6], [36, 2.5], [49, 0]], '#6d5c78', 1.8, { on: [o.hair] });
+    body(p, o) { torso(p, o.skin); p.shape([[20, 108], [26, 92], [34, 86], [42, 104], [72, 104], [78, 85], [86, 90], [90, 108]], '#2f3f86', { rim: RIM }); p.line([[33, 87], [42, 103], [71, 103], [78, 86]], '#ffcf3a', 2.4); p.line([[25, 94], [21, 107]], '#ffcf3a', 1.8); p.line([[86, 92], [89, 107]], '#ffcf3a', 1.8); },
+    front(p, o) { p.shape([[28, 34], [27, 22], [32, 13], [43, 8], [57, 8], [69, 14], [76, 25], [76, 44], [69, 46], [67, 33], [50, 28]], o.hair, { rim: RIM }); sheen(p, o.hair, [[[35, 18], [43, 13], [52, 12]], [[58, 13], [66, 18]]]);
       p.shape([[27, 27], [48, 23], [69, 28], [76, 33], [76, 40], [68, 35.5], [48, 30.5], [27, 35]], '#f0b92c', { rim: RIM }); p.line([[30, 30], [48, 26], [62, 28]], '#fff0a0', 1.3, { on: ['#f0b92c'] });
       const lens = '#151a36'; p.shape([[26, 44], [42, 43], [42, 51], [37, 57], [30, 56], [26, 50]], lens, { rim: RIM }); p.shape([[46, 43], [65, 44], [64, 52], [58, 58], [50, 57], [46, 51]], lens, { rim: RIM }); p.line([[41, 45], [47, 45]], RIM, 2.4); p.line([[64, 46], [71, 48]], RIM, 2.4);
       p.shape([[28, 45], [34, 44.5], [30, 53], [28, 50]], '#e8578a', { on: [lens], sharp: true }); p.shape([[49, 44], [57, 44.5], [51, 56], [48, 52]], '#e8578a', { on: [lens], sharp: true }); p.line([[36, 45], [32, 55]], '#ffd9a0', 1.2, { on: [lens], sharp: true }); p.line([[60, 46], [54, 57]], '#ffd9a0', 1.2, { on: [lens], sharp: true }); p.shape([[40, 77], [46, 77], [44, 81]], o.hair); p.oval(71, 59, 2, 2, '#f7c331', { rim: RIM }); } },
@@ -233,11 +233,26 @@ function rays(q, w, h, cx, cy, color, t, n = 26) {
   q.fillStyle = color;
   for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + (i * 7 % 5) * .03, from = 30 + (i * 37 + (t >> 2) * 5) % 34, c = Math.cos(a), s = Math.sin(a); for (let d = from; d < 190; d += 1) { const x = cx + c * d, y = cy + s * d; if (x < -2 || y < -2 || x > w + 2 || y > h + 2) break; q.fillRect(x | 0, y | 0, d > from + 34 ? 2 : 1, d > from + 34 ? 2 : 1); } }
 }
+// Wajah dari PNG di img/wajah/<tokoh>-<raut>.png, 101x100 (INTI 94x94). Tokoh yang belum ada di sini memakai FACES; raut yang belum ada memakai 'biasa'.
+const DRAWN = {
+  ...Object.fromEntries(['radio', 'tari', 'ujang', 'broto', 'gina', 'deni', 'bram', 'anak'].map(who => [who, ['biasa', 'teriak', 'kaget', 'sedih']])),
+  ...Object.fromEntries(['sueb', 'yono', 'tikno', 'motor', 'juragan', 'ratu', 'ekskavator', 'buaya', 'kapten', 'kereta'].map(who => [who, ['biasa', 'teriak', 'kaget', 'sedih', 'tenang']])),
+  inti: ['biasa', 'kaget'],
+};
+const drawnFaces = Object.fromEntries(Object.entries(DRAWN).flatMap(([who, moods]) => moods.map(m => { const i = new Image(); i.src = `img/wajah/${who}-${m}.png`; return [`${who}-${m}`, i]; })));
+const CHEERFUL = ['radio', 'ujang', 'gina', 'anak']; // seruan mereka girang, sedangkan PNG 'teriak' berwajah marah
+const drawnFace = (who, mood) => { if (mood === 'teriak' && CHEERFUL.includes(who)) mood = 'biasa'; if (who === 'inti' && mood === 'sedih') mood = 'kaget'; const i = drawnFaces[`${who}-${mood}`] || drawnFaces[`${who}-biasa`]; return i && i.complete && i.naturalWidth ? i : null; };
+// PNG diperbesar bulat supaya pixelnya rata: 2 kali di panel, 1 kali di tempat sempit. Pusat wajahnya di (47, 55), digeser kalau tepi gambarnya akan terlihat.
+function drawnPanel(q, w, h, img, color, flip) {
+  const k = w < 110 ? 1 : 2, W = img.width * k, H = img.height * k, x = Math.max(w - W, Math.min(0, Math.round(w / 2 - 47 * k))), y = img.height < 100 ? Math.round((h - H) / 2) : Math.max(h - H, Math.round(h / 2 - 55 * k));
+  q.save(); q.imageSmoothingEnabled = false; paint(q, 0, 0, w, h, color); if (flip) { q.translate(w, 0); q.scale(-1, 1); } q.drawImage(img, x, y, W, H); q.restore();
+}
 // Close-up seseorang: latar sesuai tokohnya, garis kecepatan kalau sedang heboh.
 function facePanel(who, mood, { zoom = 1, flip = false, dx = 0, dy = 0 } = {}) {
   return (q, w, h) => {
+    const drawn = drawnFace(who, mood), [a, b] = who === 'inti' ? ['', mood === 'kaget' || mood === 'sedih' ? '#5a3a8a' : '#c01a48'] : FACES[who].bg; if (drawn) return drawnPanel(q, w, h, drawn, b, flip);
     if (who === 'inti') return eyePanel(mood)(q, w, h);
-    const [a, b] = FACES[who].bg, size = Math.round(Math.max(w * .8, h * 1.02) * zoom), img = faceImage(who, mood, size, flip), x = Math.round(w / 2 - img.width * (flip ? .52 : .48) + dx), y = Math.round(h * .5 - size * .66 + (who === 'sueb' ? size * .06 : 0) + dy);
+    const size = Math.round(Math.max(w * .8, h * 1.02) * zoom), img = faceImage(who, mood, size, flip), x = Math.round(w / 2 - img.width * (flip ? .52 : .48) + dx), y = Math.round(h * .5 - size * .66 + (who === 'sueb' ? size * .06 : 0) + dy);
     q.drawImage(ditherSky(w, h, [shade(a, -.35), a, b]), 0, 0);
     if (mood === 'teriak' || mood === 'kaget' || mood === 'sedih') rays(q, w, h, w / 2, h * .45, shade(b, .45), 0);
     q.drawImage(img, x, y);
@@ -274,13 +289,13 @@ const STORYBOARD = {
     { x: 20, y: 172, w: 196, h: 144, line: 1, draw: scenePlate('buntu') }],
   peta: () => [
     { x: 12, y: 12, w: 306, h: 186, line: 0, draw: scenePlate('peta') }, { x: 26, y: 170, w: 150, h: 154, line: 0, wait: 50, draw: facePanel('radio', 'kaget', { flip: true }) },
-    ...['sueb', 'yono', 'tikno'].map((c, i) => ({ x: 98 + i * 75, y: 150 + i * 8, w: 70, h: 166 - i * 4, line: 1, wait: i * 16, draw: facePanel(c, 'biasa', { zoom: .7, dy: 14 }) }))],
+    ...['sueb', 'yono', 'tikno'].map((c, i) => ({ x: 98 + i * 75, y: 194 + i * 8, w: 70, h: 122 - i * 4, line: 1, wait: i * 16, draw: facePanel(c, 'biasa', { zoom: .7, dy: 14 }) }))],
   pantul: () => [
     { x: 12, y: 12, w: 206, h: 300, line: 0, draw: scenePlate('pantul') }, { x: 176, y: 134, w: 142, h: 142, line: 0, wait: 50, draw: facePanel('deni', 'teriak') },
     { x: 206, y: 20, w: 112, h: 104, line: 1, draw: facePanel('anak', 'teriak') }, { x: 40, y: 204, w: 164, h: 122, line: 1, wait: 34, draw: facePanel('radio', 'biasa', { flip: true }) }],
   warung: () => [
     { x: 12, y: 12, w: 306, h: 176, line: 0, draw: scenePlate('warung') },
-    ...['sueb', 'yono', 'tikno'].map((c, i) => ({ x: 12 + i * 104, y: 160 - i * 7, w: 98, h: 162, line: 0, wait: 60 + i * 34, name: HERO_NAMES[c], draw: facePanel(c, { sueb: 'teriak', yono: 'biasa', tikno: 'biasa' }[c], { zoom: .86, dy: 18 }) })),
+    ...['sueb', 'yono', 'tikno'].map((c, i) => ({ x: 12 + i * 104, y: 194 - i * 7, w: 98, h: 128, line: 0, wait: 60 + i * 34, name: HERO_NAMES[c], draw: facePanel(c, { sueb: 'teriak', yono: 'biasa', tikno: 'biasa' }[c], { zoom: .86, dy: 18 }) })),
     { x: 182, y: 24, w: 136, h: 116, line: 1, draw: facePanel('radio', 'teriak') }],
 };
 
@@ -288,7 +303,7 @@ const STORYBOARD = {
 const versus = () => (q, w, h) => { const p = easel(w, h), c = [w / 2, h / 2], burst = (r, n) => Array.from({ length: n * 2 }, (_, i) => [c[0] + Math.cos(i / n * Math.PI) * r * (i % 2 ? .62 : 1), c[1] + Math.sin(i / n * Math.PI) * r * (i % 2 ? .62 : 1)]); p.shape(burst(h * .5, 11), '#e0337a', { rim: RIM, sharp: true }); p.shape(burst(h * .4, 11), '#ffd22e', SHARPLY); q.drawImage(p.image(), 0, 0); small(q, 'VS', c[0] + 1, c[1], '#ffffff', 3); };
 function bossPanels(kind, part, cls) {
   const mood = { datang: 'teriak', kalah: 'sedih', menang: 'tenang' }[part], hero = { datang: { sueb: 'teriak', yono: 'biasa', tikno: 'biasa' }[cls], kalah: { sueb: 'sedih', yono: 'tenang', tikno: 'tenang' }[cls], menang: 'sedih' }[part];
-  return [{ x: 12, y: 42, w: 306, h: 190, line: 0, draw: scenePlate('bos-' + kind, mood) }, { x: 96, y: 196, w: 222, h: 130, line: 1, draw: facePanel(cls, hero, { zoom: .92, dy: 10 }) },
+  return [{ x: 12, y: 42, w: 306, h: 190, line: 0, draw: scenePlate('bos-' + kind, mood) }, { x: 110, y: 196, w: 208, h: 130, line: 1, draw: facePanel(cls, hero, { zoom: .92, dy: 10 }) },
     part === 'datang' && { x: 20, y: 190, w: 92, h: 92, line: 1, bare: true, draw: versus() }].filter(Boolean);
 }
 

@@ -16,7 +16,10 @@ function stage(w, h) {
       q.fillStyle = color; const X = x * k, Y = y * k, R = r * k;
       for (let j = Math.max(0, Y - R | 0); j < Math.min(h, Y + R); j++) for (let i = Math.max(0, X - R | 0); i < Math.min(w, X + R); i++) { const d = Math.hypot(i - X, j - Y) / R; if (d < 1 && (1 - d) * power > (BAYER[j % 4 * 4 + i % 4] + .5) / 16) q.fillRect(i, j, 1, 1); }
     },
-    face(who, mood, x, y, size, flip) { const n = Math.round(size * k), img = faceImage(who, mood, n, flip), cx = (flip ? FACE_BOX.w - 50 - FACE_BOX.x : 50 + FACE_BOX.x) / 100 * n, X = Math.round(x * k - cx), Y = Math.round(y * k - (48 + FACE_BOX.y) / 100 * n), cut = img.height - Math.ceil(n * .07); q.drawImage(img, 0, cut, img.width, 1, X, Y + cut, img.width, h); q.drawImage(img, 0, 0, img.width, cut, X, Y, img.width, cut); }, // badan diteruskan ke bawah supaya tidak melayang
+    face(who, mood, x, y, size, flip) {
+      const drawn = who !== 'kereta' && drawnFace(who, mood); // kereta di latar tetap lokomotif; PNG-nya cuma masinis
+      if (drawn) { const z = size * k < 112 ? 1 : 2, W = 101 * z, X = Math.round(x * k - (flip ? 54 : 47) * z), Y = Math.round(y * k - 55 * z), H = 100 * z; q.save(); q.imageSmoothingEnabled = false; if (flip) { q.translate(2 * X + W, 0); q.scale(-1, 1); } q.drawImage(drawn, 0, 99, 101, 1, X, Y + H, W, h); q.drawImage(drawn, X, Y, W, H); q.restore(); return; }
+      const n = Math.round(size * k), img = faceImage(who, mood, n, flip), cx = (flip ? FACE_BOX.w - 50 - FACE_BOX.x : 50 + FACE_BOX.x) / 100 * n, X = Math.round(x * k - cx), Y = Math.round(y * k - (48 + FACE_BOX.y) / 100 * n), cut = img.height - Math.ceil(n * .07); q.drawImage(img, 0, cut, img.width, 1, X, Y + cut, img.width, h); q.drawImage(img, 0, 0, img.width, cut, X, Y, img.width, cut); }, // badan diteruskan ke bawah supaya tidak melayang
     say(s, x, y, color, scale = 1) { small(q, s, x * k, y * k, color, scale); },
   };
 }
@@ -130,7 +133,7 @@ const PLATES = {
     S.layer(p => { skyline(p, H * .74, 42, '#39205e', '#ffb45a', 41, 16); p.line([[-4, 12], [40, 24], [92, 14], [140, 26], [184, 14]], RIM, .9); });
     for (const [x, y, c] of [[16, 21, '#ff6a4a'], [44, 28, '#ffc83a'], [70, 23, '#5fd0c0'], [112, 24, '#ff6a9a'], [140, 30, '#ffc83a'], [166, 24, '#ff6a4a']]) { S.glow(x, y, 15, c, .7); S.layer(p => { p.oval(x, y, 4.6, 5.4, c, { rim: RIM }); p.line([[x - 1.6, y - 3], [x - 1.6, y + 3]], '#fff3cf', 1); p.shape(box4(x - 2, y - 7, 4, 2), '#f7c331', { rim: RIM, sharp: true }); }); }
     S.layer(p => { p.shape(box4(-5, H * .86, 190, 30), '#2c2448', { rim: RIM, sharp: true }); for (let x = -4; x < 180; x += 40) p.shape([[x, H * .95], [x + 22, H * .95], [x + 18, H * .98], [x - 4, H * .98]], '#f0c060', SHARP); p.oval(138, H * .9, 17, 17, RIM); p.oval(138, H * .9, 14, 14, '#4a3a6a'); p.oval(138, H * .9, 12.6, 12.6, '#241a3a'); for (let i = 0; i < 9; i++) p.line([[138, H * .9], [138 + Math.cos(i * .7) * 13, H * .9 + Math.sin(i * .7) * 13]], '#b9b0d0', .8, SHARP); });
-    S.face('ujang', 'biasa', 136, H * .5, 74); S.layer(p => { p.line([[104, H * .84], [122, H * .8]], RIM, 5, SHARP); p.line([[104, H * .84], [122, H * .8]], '#b4bccb', 2.6, SHARP); p.oval(123, H * .795, 3.4, 3, '#cf9062', { rim: RIM }); });
+    S.face('ujang', 'biasa', 136, H * .52, 62); S.layer(p => { p.line([[104, H * .84], [122, H * .8]], RIM, 5, SHARP); p.line([[104, H * .84], [122, H * .8]], '#b4bccb', 2.6, SHARP); p.oval(123, H * .795, 3.4, 3, '#cf9062', { rim: RIM }); });
     S.layer(p => { p.shape([[22, H * .24], [96, H * .24], [100, H * .9], [16, H * .9]], '#7a2438', { rim: RIM, sharp: true }); }); S.face(cls, cls === 'sueb' ? 'teriak' : 'biasa', 60, H * .52, 62);
     S.layer(p => { const top = H * .13; for (let i = 0; i < 8; i++) p.shape([[14 + i * 11.4, top + 10], [18 + i * 10.4, top], [28.6 + i * 10.4, top], [25.4 + i * 11.4, top + 10], [19.7 + i * 11.4, top + 14]], i % 2 ? '#f6ecd0' : '#e0404a', { rim: RIM, sharp: true }); p.line([[18, top + 10], [17, H * .8]], '#f7c331', 2.2, SHARP); p.line([[102, top + 10], [103, H * .8]], '#f7c331', 2.2, SHARP);
       p.shape([[8, H * .78], [108, H * .78], [100, H + 4], [18, H + 4]], '#d8404a', { rim: RIM, sharp: true }); p.shape([[8, H * .78], [108, H * .78], [107, H * .815], [9, H * .815]], '#f7c331', { rim: RIM, sharp: true }); p.shape([[28, H * .87], [88, H * .87], [84, H + 4], [32, H + 4]], '#f6ecd0', { rim: RIM, sharp: true }); p.oval(58, H * .97, 9, 8, '#ff9a3a', { rim: RIM }); p.shape([[30, H + 4], [42, H * .92], [52, H + 4]], '#3f8f74', { rim: RIM, sharp: true }); p.shape([[62, H + 4], [74, H * .9], [86, H + 4]], '#2f6f8f', { rim: RIM, sharp: true }); });
@@ -140,13 +143,13 @@ const PLATES = {
     S.layer(p => { for (let i = 0; i < 4; i++) { const x = i * 47 - 6, c = ['#e0447c', '#2f9fa8', '#e8a030', '#7a5fd0'][i]; p.shape(box4(x, 12, 42, 46), '#1f1838', { rim: RIM, sharp: true }); p.shape(box4(x + 2, 23, 38, 33), '#f6d8c0', SHARP); p.shape([[x + 24, 23], [x + 34, 23], [x + 18, 56], [x + 8, 56]], '#fff3e4', SHARP); p.shape(box4(x, 11, 42, 11), c, { rim: RIM, sharp: true }); p.oval(x + 20, 34, 3.4, 4, '#d9c0b0', { rim: RIM }); p.shape([[x + 13, 56], [x + 15, 41], [x + 25, 41], [x + 28, 56]], c, { rim: RIM }); } p.shape(box4(-4, 57, 190, 4), '#b98ac0', { rim: RIM, sharp: true }); });
     ['50%', '70%', '90%', '120%'].forEach((s, i) => S.say(s, i * 47 + 15, 16.6, '#fff6dc'));
     const y = x => H * 1.2 - x * .4; S.layer(p => { p.shape([[-5, y(-5) - 22], [185, y(185) - 22], [185, H + 20], [-5, H + 20]], '#4a4468', { rim: RIM, sharp: true }); for (let x = -10; x < 190; x += 15) { const t = y(x) - 10; p.shape([[x, t], [x + 15, t], [x + 15, t + 40], [x, t + 40]], '#6a6790', { rim: RIM, sharp: true }); p.shape(box4(x, t, 15, 2.4), '#e8ecf8', SHARP); p.shape(box4(x, t + 2.4, 15, 1.4), '#f7c331', SHARP); } });
-    S.face('ujang', 'biasa', 46, H * .6, 62); S.face(cls, 'biasa', 122, H * .42, 68);
+    S.face('ujang', 'biasa', 46, H * .6, 62); S.face(cls, 'biasa', 122, H * .42, 62);
     S.layer(p => { const r = d => [[-5, y(-5) + d], [185, y(185) + d]], band = (a, b, c) => p.shape([...r(a), ...r(b).reverse()], c, { rim: RIM, sharp: true }); band(-4, 60, '#3f9fc0'); p.shape([...r(8), ...r(14).reverse()], '#9fe0f0', SHARP); p.shape([[40, y(40)], [58, y(58)], [38, H + 10], [20, H + 10]], '#7fcbe0', SHARP); p.shape([[128, y(128)], [136, y(136)], [116, H + 10], [108, H + 10]], '#7fcbe0', SHARP); band(-9, -2, '#2a2440'); p.line(r(-8), '#ff6a9a', 1.6, SHARP); });
   },
   lift(S, cls) {
     const H = S.H; S.sky('#171a30', '#2c3456', '#4a5580');
     S.layer(p => { p.shape(box4(14, 8, 152, H), '#7a5a3a', { rim: RIM, sharp: true }); for (let x = 14; x < 166; x += 15) { p.line([[x, 8], [x, H]], '#5a3f28', 1.2, SHARP); p.line([[x + 1.4, 8], [x + 1.4, H]], '#9a744c', .8, SHARP); } for (const y of [H * .5, H * .9]) p.shape(box4(14, y, 152, 4), '#4a3322', { rim: RIM, sharp: true }); p.shape(box4(20, 22, 22, 17), '#f7c331', { rim: RIM, sharp: true }); p.line([[25, 35], [31, 25], [37, 35], [25, 35]], RIM, 1.6, SHARP); p.line([[31, 29], [31, 32]], RIM, 1.6, SHARP); p.shape(box4(146, 30, 12, 24), '#8d97ab', { rim: RIM, sharp: true }); for (const [j, c] of [[35, '#ffc83a'], [42, '#f1efe6'], [49, '#f1efe6']]) p.oval(152, j, 2.2, 2.2, c, { rim: RIM }); });
-    S.glow(90, 12, 70, '#ffe0a0', .55); S.face('broto', 'biasa', 126, H * .56, 84); S.face(cls, 'biasa', 56, H * .54, 88, true);
+    S.glow(90, 12, 70, '#ffe0a0', .55); S.face('broto', 'biasa', 122, H * .58, 64); S.face(cls, 'biasa', 62, H * .56, 64, true);
     S.layer(p => { // rangka dan teralis
       for (const x of [-4, 166]) p.shape(box4(x, -4, 18, H + 10), '#5d6a8c', { rim: RIM, sharp: true }); p.line([[12, 0], [12, H]], '#a9b6d4', 1.2, SHARP); p.line([[168, 0], [168, H]], '#a9b6d4', 1.2, SHARP); for (let y = 8; y < H; y += 16) for (const x of [5, 175]) p.oval(x, y, 1.8, 1.8, '#c5cde0', { rim: RIM }); p.shape(box4(-4, -4, 190, 13), '#4a5575', { rim: RIM, sharp: true }); p.shape(box4(66, -1, 48, 15), '#15101f', { rim: RIM, sharp: true });
       for (let i = 0; i < 5; i++) { const a = 14 + i * 5; p.line([[a, 10], [a, H]], '#39425e', 1.3, SHARP); const b = 166 - i * 5; p.line([[b, 10], [b, H]], '#39425e', 1.3, SHARP); } for (let y = 4; y < H; y += 20) for (const [a, b] of [[14, 34], [146, 166]]) { p.line([[a, y], [b, y + 20]], '#39425e', 1.1, SHARP); p.line([[b, y], [a, y + 20]], '#39425e', 1.1, SHARP); } });
@@ -172,7 +175,7 @@ const PLATES = {
   ojek(S, cls) {
     const H = S.H; S.sky('#101f3c', '#1f4f68', '#4f9a90', '#f0c070'); stars(S, 20, 24, 12); S.layer(p => { skyline(p, H * .7, 46, '#173450', '#ffd27a', 61, 18); p.shape([[-5, H * .66], [185, H * .56], [185, H * .64], [-5, H * .76]], '#5a6a84', { rim: RIM, sharp: true }); p.line([[-5, H * .67], [185, H * .57]], '#b8c8dc', 1.2, SHARP); for (const x of [20, 90, 160]) p.shape([[x, H * .74 - x * .05], [x + 11, H * .74 - x * .05], [x + 10, H], [x + 1, H]], '#3a4a64', { rim: RIM, sharp: true }); });
     streaks(S, 70, '#e8f4e4', -.06); S.glow(168, H * .62, 44, '#fff0b0', .9);
-    S.face(cls, cls === 'sueb' ? 'sedih' : 'kaget', 56, H * .46, 74, true); S.face('ujang', 'teriak', 112, H * .48, 70, true);
+    S.face(cls, cls === 'sueb' ? 'sedih' : 'kaget', 52, H * .46, 64, true); S.face('ujang', 'teriak', 108, H * .5, 64, true);
     S.layer(p => { // setang, spion, dan lampu depan
       p.line([[78, H * .97], [112, H * .85], [146, H * .88]], RIM, 5); p.line([[78, H * .965], [112, H * .845], [146, H * .875]], '#b4bccb', 2.6); p.line([[126, H * .85], [134, H * .64]], RIM, 2); p.oval(136, H * .6, 8, 5.4, '#2e3242', { rim: RIM }); p.oval(135, H * .595, 5.6, 3.4, '#9fd3e0'); p.line([[88, H * .9], [78, H * .72]], RIM, 2); p.oval(76, H * .69, 7.4, 5, '#2e3242', { rim: RIM }); p.oval(75, H * .685, 5, 3, '#9fd3e0');
       p.shape([[104, H + 8], [112, H * .86], [134, H * .78], [160, H * .8], [170, H * .92], [164, H + 8]], '#e0404a', { rim: RIM }); p.shape([[116, H * .9], [134, H * .82], [150, H * .82], [130, H * .9]], '#ff8a80', { on: ['#e0404a'] }); p.oval(160, H * .88, 9, 9.6, '#b4bccb', { rim: RIM }); p.oval(161.6, H * .88, 7, 7.8, '#fff6cf', { rim: RIM }); p.oval(160, H * .865, 2.6, 3, '#ffffff'); });
@@ -240,5 +243,25 @@ Object.assign(PLATES, {
   },
   'bos-inti'(S, mood) { PLATES.inti(S); if (mood === 'sedih') { const H = S.H, e = eyeImage(Math.round(H * .33 * S.k), true); S.q.drawImage(e, Math.round(90 * S.k - e.width / 2), Math.round(H * .46 * S.k - e.height / 2)); S.layer(p => { for (const l of [[[30, 0], [44, 18], [36, 34], [52, 50]], [[150, 4], [138, 24], [148, 40]], [[96, H], [88, H * .86], [100, H * .78]]]) p.line(l, '#9fe4ff', 1.6, SHARP); }); } },
 });
-return (scene, cls) => (q, w, h) => q.drawImage(cached(`plate-${scene}-${cls}-${w}-${h}`, () => { const S = stage(w, h); PLATES[scene](S, cls); return S.c; }), 0, 0);
+// Adegan dari PNG di img/, ditumpuk dari belakang ke depan. `@` diganti pemain, atau raut untuk adegan bos.
+// Semua lapis satu adegan berukuran sama; [berkas, x, y] menaruh gambar kecil. Adegan yang tidak ada di sini digambar dari PLATES.
+const trip = (name, ...also) => [`latar/perjalanan/${name}`, `pose/perjalanan/${name}-@`, ...also.map(a => (a === 'depan' ? 'latar' : 'pose') + `/perjalanan/${name}-${a}`)], boss = name => [`latar/bos/${name}`, `pose/bos/${name}-@`, `latar/bos/${name}-depan`];
+const LAYERS = {
+  kota: ['latar/prolog/1-kota'], buntu: ['latar/prolog/1-buntu'], peta: ['latar/prolog/2-peta'], pantul: ['latar/prolog/3-pantul'],
+  warung: ['latar/prolog/4-warung', ['wajah/tari-biasa', 28, -13], 'latar/prolog/4-warung-depan'],
+  becak: trip('1-becak', 'ujang', 'depan'), eskalator: trip('2-eskalator', 'ujang', 'depan'), lift: trip('3-lift', 'broto', 'depan'), pipa: trip('4-pipa', 'depan'),
+  perahu: trip('5-perahu', 'ujang', 'depan'), ojek: trip('6-ojek'), gerbong: trip('7-gerbong'), lapisan: ['latar/perjalanan/8-lapisan'], inti: ['latar/catatan/inti'],
+  'bos-motor': ['latar/bos/1-motor', 'pose/bos/1-motor-teriak', 'latar/bos/1-motor-depan'], 'bos-juragan': boss('2-juragan'), 'bos-ratu': boss('3-ratu'), 'bos-ekskavator': boss('4-ekskavator'),
+  'bos-buaya': boss('5-buaya'), 'bos-kapten': boss('6-kapten'), 'bos-kereta': boss('7-kereta'), 'bos-inti': ['latar/bos/8-inti@'],
+};
+LAYERS.markas = LAYERS.warung;
+const pics = {}, layersOf = (scene, cls) => (LAYERS[scene] || []).map(l => { const [f, x = 0, y = 0] = [l].flat(); return [f.replace('@', scene === 'bos-inti' ? cls === 'sedih' ? '-kalah' : '' : cls), x, y]; });
+for (const scene in LAYERS) for (const cls of scene.startsWith('bos-') ? ['teriak', 'sedih', 'tenang'] : ['sueb', 'yono', 'tikno']) for (const [f] of layersOf(scene, cls)) if (!pics[f]) { pics[f] = new Image(); pics[f].src = `img/${f}.png`; }
+return (scene, cls) => (q, w, h) => {
+  const layers = layersOf(scene, cls).map(([f, x, y]) => [pics[f], x, y]);
+  if (layers.length && layers.every(([i]) => i && i.complete && i.naturalWidth)) { // diperbesar bulat supaya pixelnya rata
+    const k = Math.max(1, Math.round(w / layers[0][0].naturalWidth)); q.save(); q.imageSmoothingEnabled = false; for (const [i, x, y] of layers) q.drawImage(i, x * k, y * k, i.naturalWidth * k, i.naturalHeight * k); return q.restore();
+  }
+  q.drawImage(cached(`plate-${scene}-${cls}-${w}-${h}`, () => { const S = stage(w, h); PLATES[scene](S, cls); return S.c; }), 0, 0);
+};
 })();

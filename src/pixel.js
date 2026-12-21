@@ -110,13 +110,13 @@ function chibi(p, f, o) {
 }
 // `pose`: '' biasa, 'ayun' ancang-ancang, 'tendang', 'angkat' bola di atas kepala, 'raket' tanpa raket (raketnya digambar terpisah).
 const HEROES = {
-  sueb(p, f, back, pose) { // mahkota, jubah, dan mulut yang selalu terbuka
-    if (!back) p.both(m => p.rect(Math.min(m(6), m(9)), 18 + f, 4, 10, '#7a3fa8'));
+  sueb(p, f, back, pose) { // baju bola nomor 10, rambut keriting, dan mulut yang selalu terbuka
     chibi(p, f, { skin: '#b87a50', hair: '#2a1a1c', top: '#e0382f', legs: '#f4f4f8', shoes: '#f0c040', back });
-    for (const [x, y] of [[8, 7], [11, 4], [15, 3], [19, 4], [23, 7]]) p.oval(x, y + f, 2.6, 2.4, '#2a1a1c', .3);
-    for (const x of [10, 15, 20]) p.rect(x, f, 2, 3, '#ffd23a'); p.rect(10, 2 + f, 12, 3, '#ffd23a'); p.rect(15, 3 + f, 2, 1, '#e0382f'); p.rect(11, 4 + f, 10, 1, '#c9952a');
-    if (back) { p.block(9, 17 + f, 14, 11, '#7a3fa8'); p.rect(9, 27 + f, 14, 1, '#ffd23a'); p.rect(12, 16 + f, 8, 2, '#ffd23a'); p.rect(12, 21 + f, 2, 5, '#ffd23a'); p.rect(16, 21 + f, 4, 5, '#ffd23a'); p.rect(17, 22 + f, 2, 3, '#7a3fa8'); }
-    else { p.line(10, 11 + f, 13, 9 + f, INK); p.line(21, 11 + f, 18, 9 + f, INK); p.rect(13, 16 + f, 6, 3, '#7a1f24'); p.rect(13, 16 + f, 6, 1, '#ffffff'); p.rect(12, 21 + f, 1, 4, '#ffd23a'); p.rect(19, 21 + f, 1, 4, '#ffd23a'); p.rect(7, 20 + f, 3, 2, '#ffd23a'); }
+    for (const [x, y] of [[7, 9], [8, 6], [11, 4], [15, 3], [20, 4], [23, 6], [24, 9]]) p.oval(x, y + f, 2.8, 2.6, '#3a2428', .3);
+    if (back) for (const [x, y] of [[9, 12], [13, 8], [18, 8], [22, 12], [11, 16], [15, 13], [20, 16]]) p.oval(x, y + f, 2.8, 2.6, '#3a2428', .3);
+    p.both(m => p.rect(Math.min(m(6), m(9)), 22 + f, 4, 1, '#ffd23a'));
+    if (back) { p.rect(12, 18 + f, 8, 1, '#ffd23a'); p.rect(12, 20 + f, 2, 5, '#fff3cf'); p.rect(15, 20 + f, 4, 5, '#fff3cf'); p.rect(16, 21 + f, 2, 3, '#e0382f'); }
+    else { p.line(10, 11 + f, 13, 9 + f, INK); p.line(21, 11 + f, 18, 9 + f, INK); p.rect(13, 16 + f, 6, 3, '#7a1f24'); p.rect(13, 16 + f, 6, 1, '#ffffff'); p.rect(13, 20 + f, 6, 1, '#ffd23a'); p.rect(14, 22 + f, 1, 3, '#fff3cf'); p.rect(16, 22 + f, 3, 3, '#fff3cf'); p.rect(17, 23 + f, 1, 1, '#e0382f'); }
     if (pose === 'ayun') { p.line(19, 27, 24, 31, '#b87a50', 4); p.rect(23, 30, 6, 3, '#f0c040'); }
     if (pose === 'tendang') { p.line(19, 25, 25, 18, '#b87a50', 4); p.rect(23, 12, 4, 6, '#f0c040'); p.line(28, 12, 30, 8, '#f1efe6'); p.line(21, 10, 22, 6, '#f1efe6'); }
   },
@@ -129,13 +129,13 @@ const HEROES = {
     else { p.rect(11, 16 + f, 10, 2, '#c3c6cf'); p.rect(12, 18 + f, 2, 1, '#c3c6cf'); p.rect(18, 18 + f, 2, 1, '#c3c6cf'); p.rect(10, 12 + f, 4, 1, INK); p.rect(18, 12 + f, 4, 1, INK); p.rect(14, 13 + f, 4, 1, INK); p.rect(9, 10 + f, 5, 1, '#e8eaf0'); p.rect(18, 10 + f, 5, 1, '#e8eaf0'); p.rect(18, 21 + f, 2, 1, '#3f8a5f'); }
     p.rect(22, 23 + f, 3, 2, '#3f8a5f');
   },
-  tikno(p, f, back, pose) { // kacamata hitam di malam hari, rantai emas, dagu terangkat
-    const skin = '#9c6638';
-    chibi(p, f, { skin, hair: '#1f1a20', top: '#2b2d3c', sleeve: skin, legs: '#2b2d3c', shoes: '#e8c04a', back });
-    p.rect(8, 2 + f, 16, 5, '#2c252e'); p.rect(9, 1 + f, 14, 1, '#463c49'); for (const [x, y] of [[10, 3], [14, 4], [18, 3], [21, 5], [12, 5]]) p.rect(x, y + f, 2, 1, '#463c49'); p.oval(15.5, 11.5 + f, 8.9, 8, '#e8c04a', .12, (x, y) => y === 9 + f || y === 10 + f);
-    p.rect(11, 26, 4, 2, '#f4f4f8'); p.rect(17, 26, 4, 2, '#f4f4f8');
-    if (back) { p.rect(13, 18 + f, 6, 1, '#e8c04a'); p.rect(13, 20 + f, 1, 5, '#e8c04a'); p.rect(15, 20 + f, 4, 1, '#e8c04a'); p.rect(18, 20 + f, 1, 5, '#e8c04a'); p.rect(15, 22 + f, 4, 1, '#e8c04a'); p.rect(15, 24 + f, 4, 1, '#e8c04a'); }
-    else { p.rect(9, 12 + f, 6, 4, INK); p.rect(17, 12 + f, 6, 4, INK); p.rect(14, 12 + f, 4, 1, INK); p.line(10, 14 + f, 12, 12 + f, '#8fb4d0'); p.line(18, 14 + f, 20, 12 + f, '#8fb4d0'); p.rect(15, 18 + f, 4, 1, '#5a2a1c'); p.set(19, 17 + f, '#5a2a1c'); p.line(12, 20 + f, 15, 23 + f, '#e8c04a'); p.line(19, 20 + f, 16, 23 + f, '#e8c04a'); p.rect(14, 23 + f, 3, 2, '#ffe68a'); }
+  tikno(p, f, back, pose) { // baju basket nomor 23, ikat kepala, kacamata hitam
+    const skin = '#9c6638', top = '#2f3f86';
+    chibi(p, f, { skin, hair: '#1f1a20', top, sleeve: skin, legs: top, shoes: '#e8c04a', back });
+    p.oval(15.5, 11.5 + f, 8.9, 8, '#ffcf3a', .12, (x, y) => y >= 8 + f && y <= 10 + f);
+    p.rect(11, 26, 4, 2, '#f4f4f8'); p.rect(17, 26, 4, 2, '#f4f4f8'); p.rect(10, 25 + f, 11, 1, '#ffcf3a');
+    if (back) { p.rect(24, 9 + f, 3, 2, '#ffcf3a'); p.rect(25, 11 + f, 2, 3, '#d9a52a'); p.rect(12, 20 + f, 3, 1, '#fff3cf'); p.rect(14, 21 + f, 1, 1, '#fff3cf'); p.rect(12, 22 + f, 3, 1, '#fff3cf'); p.rect(12, 23 + f, 1, 1, '#fff3cf'); p.rect(12, 24 + f, 3, 1, '#fff3cf'); p.rect(17, 20 + f, 3, 1, '#fff3cf'); p.rect(17, 22 + f, 3, 1, '#fff3cf'); p.rect(17, 24 + f, 3, 1, '#fff3cf'); p.rect(19, 20 + f, 1, 5, '#fff3cf'); }
+    else { p.rect(9, 12 + f, 6, 4, INK); p.rect(17, 12 + f, 6, 4, INK); p.rect(14, 12 + f, 4, 1, INK); p.line(10, 14 + f, 12, 12 + f, '#8fb4d0'); p.line(18, 14 + f, 20, 12 + f, '#8fb4d0'); p.rect(15, 18 + f, 4, 1, '#5a2a1c'); p.set(19, 17 + f, '#5a2a1c'); p.line(12, 19 + f, 15, 21 + f, '#ffcf3a'); p.line(19, 19 + f, 16, 21 + f, '#ffcf3a'); p.rect(13, 23 + f, 2, 2, '#fff3cf'); p.rect(17, 23 + f, 2, 2, '#fff3cf'); }
     if (pose === 'angkat') p.both(m => { p.line(m(8), 20, m(8), 5, skin, 3); p.oval(m(9), 3, 2, 2, '#ad7546', 0); });
   },
 };

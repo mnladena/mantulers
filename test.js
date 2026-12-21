@@ -171,6 +171,17 @@ for (let i = 0; i < 60; i++) {
     for (const v of Object.values(r).flat(2)) for (const t of typeof v === 'string' ? [v] : Object.values(v)) assert(t && t.length < 135, t);
   }
 }
+{ // setiap wajah PNG yang didaftarkan ada berkasnya, ukurannya benar, dan punya raut 'biasa' sebagai cadangan
+  const fs = require('fs'), src = fs.readFileSync(__dirname + '/src/manga.js', 'utf8'), DRAWN = eval('(' + src.match(/const DRAWN = (\{[\s\S]*?\n\});/)[1] + ')');
+  for (const [who, moods] of Object.entries(DRAWN)) { assert(moods.includes('biasa'), who); for (const m of moods) { const b = fs.readFileSync(`${__dirname}/img/wajah/${who}-${m}.png`); assert.deepStrictEqual([b.readUInt32BE(16), b.readUInt32BE(20)], who === 'inti' ? [94, 94] : [101, 100], `${who}-${m}`); } }
+}
+{ // setiap lapis adegan punya berkas untuk semua pemain dan raut bos, dan lapis dalam satu adegan berukuran sama
+  const fs = require('fs'), src = fs.readFileSync(__dirname + '/src/scenes.js', 'utf8'), layersOf = eval('(() => {' + src.slice(src.indexOf('const trip = '), src.indexOf('for (const scene in LAYERS)')) + 'return layersOf; })()'), T = require('./src/story.js');
+  const size = f => { const b = fs.readFileSync(`${__dirname}/img/${f}.png`); return b.readUInt32BE(16) + 'x' + b.readUInt32BE(20); };
+  for (const scene of [...T.PROLOGUE, ...T.TRAVEL].map(s => s.scene).concat('buntu', 'markas', 'inti', S.BOSSES.map(b => 'bos-' + b))) for (const cls of scene.startsWith('bos-') ? ['teriak', 'sedih', 'tenang'] : Object.keys(S.CLASSES)) {
+    const list = layersOf(scene, cls); assert(list.length, scene); for (const [f] of list) assert(f.startsWith('wajah/') || size(f) === size(list[0][0]), f);
+  }
+}
 { // lagu: pola 16 ketukan, empat birama, dan ada untuk setiap tempat
   const { TRACKS } = require('./src/music.js');
   for (const p of S.PLACES) assert(TRACKS[p.scene], p.scene);
