@@ -251,7 +251,7 @@ const LAYERS = {
   warung: ['latar/prolog/4-warung', ['wajah/tari-biasa', 28, -13], 'latar/prolog/4-warung-depan'],
   becak: trip('1-becak', 'ujang', 'depan'), eskalator: trip('2-eskalator', 'ujang', 'depan'), lift: trip('3-lift', 'broto', 'depan'), pipa: trip('4-pipa', 'depan'),
   perahu: trip('5-perahu', 'ujang', 'depan'), ojek: trip('6-ojek'), gerbong: trip('7-gerbong'), lapisan: ['latar/perjalanan/8-lapisan'], inti: ['latar/catatan/inti'],
-  'bos-motor': ['latar/bos/1-motor', 'pose/bos/1-motor-teriak', 'latar/bos/1-motor-depan'], 'bos-juragan': boss('2-juragan'), 'bos-ratu': boss('3-ratu'), 'bos-ekskavator': boss('4-ekskavator'),
+  'bos-motor': ['latar/bos/1-motor', 'pose/bos/1-motor-@', 'latar/bos/1-motor-@-depan'], 'bos-juragan': boss('2-juragan'), 'bos-ratu': boss('3-ratu'), 'bos-ekskavator': boss('4-ekskavator'),
   'bos-buaya': boss('5-buaya'), 'bos-kapten': boss('6-kapten'), 'bos-kereta': boss('7-kereta'), 'bos-inti': ['latar/bos/8-inti@'],
 };
 LAYERS.markas = LAYERS.warung;
