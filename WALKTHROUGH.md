@@ -74,6 +74,10 @@ Catatan ke-4 berbeda untuk tiap pemain. Layar Catatan menampilkan versi pemain y
 
 ### Menulis naskah
 - Tulis seperti orang ngobrol: nggak, udah, aja, dong. Teks aturan tetap lugas.
+- Jawaban harus menanggapi kalimat sebelumnya, bukan sekadar memamerkan watak. Tiap pemain menanggapi hal yang sama dengan cara berbeda.
+- Lucunya dari situasi dan detail yang spesifik, disampaikan datar. Hindari plesetan kata, tebak-tebakan, dan huruf besar di tiap kalimat. Huruf besar cuma untuk yang benar-benar teriak, dan untuk Mecha Keruk.
+- Berhenti di kalimat yang lucu. Jangan dijelaskan lagi.
+- Raut wajah ditebak `moodOf()` (`manga.js`) dari kalimatnya: dua tanda seru atau huruf besar berarti berteriak, "?!" atau awalan "Lho", "Eh", "Kok" berarti kaget, dan awalan "Santai" atau "Makasih" berarti tenang.
 - Kalimat dialog harus di bawah 135 huruf. `BOSS_BARK` 4 sampai 40 huruf, ASCII saja. `node test.js` memeriksa keduanya.
 - Orang pingsan atau menyerah, mesin mati daya. Tidak ada yang mati.
 - Kota bertambah, bukan terulang. Jangan menulis reset waktu, dan jangan jadikan INTI dalang segalanya.

@@ -695,7 +695,7 @@ const bossCut = (kind, part, lines, done) => playCut('bos', { datang: NAMES[kind
 function depart(cls) {
   run = newRun(cls, store.get('talents') || {}); fight = null;
   const n = store.get('departs') || 0; store.set('departs', n + 1);
-  playCut('markas', 'Warung Bu Tari', n ? HUB[(n - 1) % HUB.length] : [['hero', INTRO[cls]], ['tari', 'Ya udah, ati-ati. Gorengannya Ibu simpenin. Kalau capek, pulang, ya!']], () => store.get('tutor') ? begin() : tutorial(begin));
+  playCut('markas', 'Warung Bu Tari', n ? HUB[(n - 1) % HUB.length] : [['hero', INTRO[cls]], ['tari', 'Ati-ati. Gorengannya Ibu sisain tiga. Kalau telat pulang, ya jadi dua.']], () => store.get('tutor') ? begin() : tutorial(begin));
 }
 function begin() { const { cls } = run; run = newRun(cls, store.get('talents') || {}); enterRoom(run, 0); startRoom(); }
 const startRun = depart;

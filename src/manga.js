@@ -221,7 +221,7 @@ const faceImage = (who, mood, size, flip) => cached(`face-${who}-${mood}-${size}
   const c = newCanvas(img.width, img.height), q = c.getContext('2d'); q.translate(img.width, 0); q.scale(-1, 1); q.drawImage(img, 0, 0); return c;
 });
 // Raut wajah ditebak dari kalimatnya.
-const moodOf = text => /hiks|huaa|nangis|menangis|terharu|aduh/i.test(text) ? 'sedih' : /[A-Z]{4,}.*!|!.*!/.test(text) ? 'teriak' : /\?/.test(text) ? 'kaget' : 'biasa';
+const moodOf = text => /hiks|huaa|nangis|aduh|\bampun\b/i.test(text) ? 'sedih' : /[A-Z]{4,}[^.]*!|!.*!/.test(text.replace(/INTI/g, '')) ? 'teriak' : /\?!|(^|[.!] |\.\.\. ?)(lho|hah|eh|kok|bentar)\b|keliyengan/i.test(text) ? 'kaget' : /^(santai|tenang|ya udah|nggak apa-apa|makasih|enak)\b/i.test(text) ? 'tenang' : 'biasa';
 
 // ---------- Panel ----------
 

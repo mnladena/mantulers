@@ -63,15 +63,15 @@ Tidak ada perubahan angka combat, fisika, ekonomi, atau balancing dalam revisi n
 
 | Nama | Identitas dan motivasi | Bola dan gaya bicara |
 |---|---|---|
-| King Sueb | Jagoan tarkam berbaju bola nomor 10. "King" cuma julukan dari warga karena ia jago. Ingin menjadi legenda yang dibanggakan kampungnya. | Sepak: dorong dan benturan. Lebay, ekspresif. |
-| Pak Yono | Legenda tenis senior yang ingin memecahkan rekor ekspedisinya sendiri. | Tenis: reli dan kritis. Tenang, perumpamaan, jokes bapak-bapak. |
-| Tikno | Bintang basket muda, berbaju basket nomor 23 dan ikat kepala. Ingin menjadi Mantuler nomor satu. | Basket: bakar dan penjalaran. Singkat, percaya diri, diam-diam peduli. |
+| King Sueb | Jagoan tarkam berbaju bola nomor 10. "King" cuma julukan dari warga karena ia jago. Ingin menjadi legenda yang dibanggakan kampungnya. | Sepak: dorong dan benturan. Pede duluan, ciut belakangan. Banyak ngobrol. |
+| Pak Yono | Legenda tenis senior yang ingin memecahkan rekor ekspedisinya sendiri. | Tenis: reli dan kritis. Kalem, datar, suka cerita hidupnya yang nggak nyambung tapi kena. |
+| Tikno | Bintang basket muda, berbaju basket nomor 23 dan ikat kepala. Ingin menjadi Mantuler nomor satu. | Basket: bakar dan penjalaran. Singkat dan gengsian. Kalimat keduanya sering membocorkan yang sebenarnya. |
 
 Contoh dialog:
 
-- King Sueb: “KOTA BOLEH MEKAR! Tapi wilayah kekuasaan Raja juga harus MEKAR!”
-- Pak Yono: “Jalan buntu itu cuma sudut yang belum dicoba.”
-- Tikno: “Rekor lama? Sebentar lagi jadi sejarah.”
+- King Sueb: “Aku nggak nyasar, Bu. Aku menjelajah. Bedanya di percaya diri.”
+- Pak Yono: “Katanya jalan ini buntu. Empat puluh tahun main tenis, Bapak belum pernah ketemu tembok yang nggak bisa diajak main.”
+- Tikno: “Om, senyumnya jangan gitu. Serem.”
 
 Perkembangan karakter disampaikan lewat dialog rekor dan pertemuan berulang, bukan arc wajib yang mengakhiri petualangan.
 
@@ -111,20 +111,20 @@ Pertahankan layanan dan biaya yang ada. Warung adalah pusat komunitas Mantuler, 
 ## 9. Prolog (empat panel, delapan kalimat)
 
 ### Panel 1 — Pemekaran
-- Naya: “Dua puluh tahun lalu, Kota Mantara mendadak mekar.”
-- Naya: “Gang baru muncul, gedung bertambah lantai, dan jalan buntu malah tembus ke mana-mana.”
+- Naya: “Dua puluh tahun lalu, Kota Mantara mendadak mekar. Semalam doang.”
+- Naya: “Gang nambah, gedung numbuh lantai, jalan buntu malah tembus. Besoknya satu kota telat masuk kerja.”
 
 ### Panel 2 — Kota liar
-- Naya: “Pemerintah berhenti bikin peta. Warga malah mulai bikin usaha.”
-- Naya: “Dari situlah lahir para Mantuler, penjelajah kota bermodal bola dan nekat.”
+- Naya: “Pemerintah nyerah bikin peta. Warga? Langsung buka warung di jalan yang baru.”
+- Naya: “Dari situ lahir para Mantuler. Penjelajah kota, modalnya cuma bola sama nekat.”
 
 ### Panel 3 — Liga Mantul Liar
-- Coach Deni: “Pantulkan bola, kumpulkan bekal, taklukkan arena!”
-- Naya: “Siapa yang paling jauh menjelajah, dialah legenda.”
+- Coach Deni: “Gampang! Pantulin bolanya, kumpulin bekal, beresin arenanya! Napas jangan lupa!”
+- Naya: “Yang jalannya paling jauh jadi legenda. Yang nyasar paling jauh... ya, sama aja, sih.”
 
 ### Panel 4 — Warung
-- Bu Tari: “Makan dulu. Jangan sampai tumbang gara-gara belum sarapan.”
-- Naya: “Nah, Mantuler baru. Seberapa jauh kamu bisa pergi?”
+- Bu Tari: “Makan dulu. Tumbang karena dihajar itu keren. Tumbang karena belum sarapan itu malu-maluin.”
+- Naya: “Nah, Mantuler baru! Kira-kira kamu kuat sampai mana?”
 
 Lanjutkan ke pemilihan pemain dan tutorial yang sudah ada. Prolog dapat dilewati dan diputar ulang.
 
@@ -140,9 +140,9 @@ Pertahankan aturan tambahan yang menumpuk: putaran 2 Jalanan Ramai, 3 Preman Ber
 
 Contoh transisi setelah ruangan 56:
 
-- INTI: “Pemetaan lapisan ini selesai. Lapisan berikutnya terdeteksi.”
-- Naya: “Rekor baru! Eh, ada jalan lagi di belakang pabrik.”
-- King Sueb: “RAJA belum selesai jalan-jalan!”
+- INTI: “Pemetaan lapisan ini selesai. Lapisan berikutnya terdeteksi. ...Padahal aku baru mau istirahat.”
+- Naya: “Satu lapisan beres! Eh, di belakang pabrik ada jalan lagi. Siapa yang naruh, coba?”
+- King Sueb: “Masih ada lagi? Bagus! Kakiku udah mati rasa, jadi nggak kerasa capek!”
 
 ## 11. Catatan ekspedisi (pengganti lima bab wajib)
 
@@ -157,7 +157,7 @@ Gunakan penghitung kemenangan INTI yang sudah ada untuk membuka catatan opsional
 | 5 | Kesalahan Pemetaan — INTI menemukan peta yang bertambah luas sendiri. |
 | 6+ | Rekor dan celetukan berulang; lore baru dapat ditambahkan secara modular. |
 
-Contoh catatan pertama: “INTI mencetak peta terbaru. Sebelum kertasnya keluar, kota sudah bertambah satu gang.”
+Contoh catatan pertama: “Peta terbaru kucetak. Sebelum kertasnya keluar, kota sudah nambah satu gang. Printernya kumatikan.”
 
 ## 12. Kejadian kecil dan berantai
 
